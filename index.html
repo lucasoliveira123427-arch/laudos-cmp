@@ -17,7 +17,7 @@
       --danger: #dc2626;
       --warning: #f59e0b;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; }
     body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 16px; }
     .container { max-width: 960px; margin: 0 auto; }
     
@@ -96,7 +96,6 @@
     .btn-warning { background: var(--warning); color: #000; }
     .btn-secondary { background: #334155; }
 
-    /* Documento Oficial para Impressão / Visualização */
     .doc-oficial {
       background: #ffffff;
       color: #0f172a;
@@ -121,7 +120,7 @@
     .doc-title span { font-size: 0.8rem; color: #475569; font-weight: 600; }
     .doc-proto { text-align: right; font-size: 0.85rem; }
     .doc-body p { margin-bottom: 10px; font-size: 0.95rem; line-height: 1.5; }
-    .doc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; background: #f8fafc; padding: 14px; border-radius: 8px; border: 1px solid #e2e8f0; margin-bottom: 16px; }
+    .doc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; background: #f8fafc; padding: 14px; border-radius: 8px; border: 1px solid #e2e8f0; margin-bottom: 16px; }
     .doc-field strong { display: block; font-size: 0.72rem; text-transform: uppercase; color: #64748b; }
     .doc-field span { font-size: 0.95rem; font-weight: 700; color: #0f172a; }
 
@@ -137,6 +136,7 @@
     }
     .selo-apto { background: #dcfce7; color: #15803d; border: 2px solid #16a34a; }
     .selo-inapto { background: #fee2e2; color: #b91c1c; border: 2px solid #dc2626; }
+    .selo-info { background: #dbeafe; color: #1d4ed8; border: 2px solid #2563eb; }
 
     .doc-footer {
       margin-top: 26px;
@@ -150,7 +150,7 @@
     }
     .assinatura-box { text-align: center; min-width: 220px; }
     .assinatura-cursiva {
-      font-family: 'Brush Script MT', 'Segoe Script', 'Snell Roundhand', cursive;
+      font-family: 'Brush Script MT', 'Segoe Script', Georgia, cursive;
       font-style: italic;
       font-size: 1.85rem;
       color: #1e3a8a;
@@ -174,10 +174,10 @@
     .badge { padding: 3px 8px; border-radius: 6px; font-size: 0.72rem; font-weight: 700; }
     .badge-apto { background: rgba(22,163,74,0.2); color: #4ade80; }
     .badge-inapto { background: rgba(220,38,38,0.2); color: #f87171; }
+    .badge-info { background: rgba(37,99,235,0.2); color: #60a5fa; }
     .badge-closed { background: rgba(245,158,11,0.2); color: #fbbf24; }
     .actions { display: flex; gap: 6px; flex-wrap: wrap; }
 
-    /* Modal de Senha */
     .modal-overlay {
       display: none;
       position: fixed;
@@ -216,7 +216,7 @@
     <!-- TELA 1: BUSCAR LAUDOS (ACESSO LIVRE) -->
     <section id="panelBuscar" class="panel active">
       <div class="card">
-        <h2>🔍 Consultar Laudo Oficial</h2>
+        <h2>🔍 Consultar Laudo / Atestado Oficial</h2>
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
           <input type="text" id="campoBusca" placeholder="Digite o Protocolo (ex: CMP-2026-1001), ID ou Nome do Paciente..." onkeyup="filtrarLaudos()" style="flex:1; min-width:220px;">
           <button class="btn" onclick="filtrarLaudos()">Buscar</button>
@@ -231,7 +231,7 @@
     <section id="panelEmitir" class="panel">
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
-          <h2 style="margin:0;">📝 Emitir / Editar Laudo Médico</h2>
+          <h2 style="margin:0;">📝 Emitir / Editar Documento Médico</h2>
           <button class="btn btn-sm btn-secondary" onclick="bloquearPainel()">🔒 Bloquear Painel</button>
         </div>
 
@@ -247,21 +247,25 @@
             <input type="text" id="pacienteId" placeholder="Ex: 1452">
           </div>
           <div>
-            <label>Finalidade do Laudo *</label>
-            <select id="tipoLaudo">
-              <option value="Admissional / Concursos / Polícia">Admissional / Concursos / Polícia</option>
-              <option value="Porte de Armas / Psicotécnico">Porte de Armas / Psicotécnico</option>
-              <option value="Aptidão Física / Esportiva">Aptidão Física / Esportiva</option>
-              <option value="Afastamento / Atestado Médico">Afastamento / Atestado Médico</option>
-              <option value="Exame Toxicológico / Clínico">Exame Toxicológico / Clínico</option>
+            <label>Tipo de Laudo / Documento *</label>
+            <select id="tipoLaudo" onchange="ajustarCamposPorTipo()">
+              <option value="Laudo de Aptidão Psicológica">Laudo de Aptidão Psicológica</option>
+              <option value="Afastamento">Afastamento</option>
+              <option value="Atestado">Atestado</option>
+              <option value="Laudo Médico Clínico">Laudo Médico Clínico</option>
+              <option value="Laudo para Porte de Arma">Laudo para Porte de Arma</option>
             </select>
           </div>
-          <div>
+          <div id="boxResultado">
             <label>Resultado / Parecer *</label>
             <select id="resultadoLaudo">
               <option value="APTO">APTO — APROVADO</option>
               <option value="INAPTO">INAPTO — REPROVADO</option>
             </select>
+          </div>
+          <div>
+            <label>Validade / Duração (Dias) *</label>
+            <input type="number" id="diasValidade" value="30" min="1" max="365" placeholder="Ex: 30">
           </div>
           <div>
             <label>Médico Responsável *</label>
@@ -275,11 +279,11 @@
 
         <div style="margin-top:12px;">
           <label>Observações Clínicas / Parecer Detalhado</label>
-          <textarea id="observacoes" placeholder="Ex: Paciente avaliado em condições normais de saúde física e mental, sem restrições para a função pretendida."></textarea>
+          <textarea id="observacoes" placeholder="Ex: Paciente avaliado em condições normais de saúde física e mental, sem restrições para a finalidade solicitada."></textarea>
         </div>
 
         <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
-          <button class="btn btn-success" onclick="salvarLaudo()">✅ Emitir e Salvar Laudo</button>
+          <button class="btn btn-success" onclick="salvarLaudo()">✅ Emitir e Salvar Documento</button>
           <button class="btn btn-secondary" onclick="limparFormulario()">Limpar Campos</button>
         </div>
       </div>
@@ -363,6 +367,28 @@
       abrirAba("buscar");
     }
 
+    function isAtestadoOuAfastamento(tipo) {
+      return tipo === "Atestado" || tipo === "Afastamento";
+    }
+
+    function ajustarCamposPorTipo() {
+      const tipo = document.getElementById("tipoLaudo").value;
+      const boxResultado = document.getElementById("boxResultado");
+      if (isAtestadoOuAfastamento(tipo)) {
+        boxResultado.style.opacity = "0.5";
+        boxResultado.style.pointerEvents = "none";
+      } else {
+        boxResultado.style.opacity = "1";
+        boxResultado.style.pointerEvents = "auto";
+      }
+    }
+
+    function calcularVencimento(dias) {
+      const dataFutura = new Date();
+      dataFutura.setDate(dataFutura.getDate() + parseInt(dias || 30));
+      return dataFutura.toLocaleDateString("pt-BR");
+    }
+
     function gerarProtocolo() {
       const num = Math.floor(1000 + Math.random() * 9000);
       const ano = new Date().getFullYear();
@@ -371,7 +397,12 @@
 
     async function enviarDiscord(laudo, acao) {
       if (!DISCORD_WEBHOOK_URL) return;
-      const cor = laudo.resultado === "APTO" ? 1554897 : 14431557;
+      const ehAtestado = isAtestadoOuAfastamento(laudo.tipo);
+      const cor = ehAtestado ? 2453227 : (laudo.resultado === "APTO" ? 1554897 : 14431557);
+      const statusTexto = ehAtestado
+        ? `🕒 ${laudo.tipo.toUpperCase()} (${laudo.dias} dia(s))`
+        : (laudo.resultado === "APTO" ? "✅ APTO — APROVADO" : "❌ INAPTO — REPROVADO");
+
       const payload = {
         username: "CMP ELITE SP — Sistema de Laudos",
         embeds: [{
@@ -379,10 +410,11 @@
           color: cor,
           fields: [
             { name: "Paciente", value: `${laudo.nome} (ID: ${laudo.id})`, inline: true },
-            { name: "Resultado", value: laudo.resultado === "APTO" ? "✅ APTO — APROVADO" : "❌ INAPTO — REPROVADO", inline: true },
-            { name: "Finalidade", value: laudo.tipo, inline: false },
-            { name: "Médico", value: `${laudo.medico} (${laudo.crm})`, inline: false },
-            { name: "Parecer", value: laudo.obs || "Sem observações adicionais.", inline: false }
+            { name: "Status / Parecer", value: statusTexto, inline: true },
+            { name: "Documento", value: laudo.tipo, inline: true },
+            { name: "Validade", value: `${laudo.dias} dia(s) • Vence em ${laudo.validadeAte}`, inline: true },
+            { name: "Médico Responsável", value: `${laudo.medico} (${laudo.crm})`, inline: false },
+            { name: "Observações", value: laudo.obs || "Sem observações adicionais.", inline: false }
           ],
           footer: { text: `Centro Médico Paulista • Emitido em ${laudo.data}` }
         }]
@@ -404,7 +436,8 @@
       const nome = document.getElementById("pacienteNome").value.trim();
       const id = document.getElementById("pacienteId").value.trim();
       const tipo = document.getElementById("tipoLaudo").value;
-      const resultado = document.getElementById("resultadoLaudo").value;
+      const dias = parseInt(document.getElementById("diasValidade").value) || 30;
+      const resultado = isAtestadoOuAfastamento(tipo) ? "CONCEDIDO" : document.getElementById("resultadoLaudo").value;
       const medico = document.getElementById("medicoNome").value.trim();
       const crm = document.getElementById("medicoCrm").value.trim();
       const obs = document.getElementById("observacoes").value.trim();
@@ -415,23 +448,25 @@
         return;
       }
 
+      const validadeAte = calcularVencimento(dias);
+
       if (editIndex >= 0) {
         laudos[editIndex] = {
           ...laudos[editIndex],
-          nome, id, tipo, resultado, medico, crm, obs
+          nome, id, tipo, resultado, dias, validadeAte, medico, crm, obs
         };
-        enviarDiscord(laudos[editIndex], "LAUDO ATUALIZADO");
-        alert("✅ Laudo atualizado com sucesso!");
+        enviarDiscord(laudos[editIndex], "DOCUMENTO ATUALIZADO");
+        alert("✅ Documento atualizado com sucesso!");
       } else {
         const novoLaudo = {
           protocolo: gerarProtocolo(),
-          nome, id, tipo, resultado, medico, crm, obs,
+          nome, id, tipo, resultado, dias, validadeAte, medico, crm, obs,
           data: new Date().toLocaleString("pt-BR"),
           encerrado: false
         };
         laudos.unshift(novoLaudo);
-        enviarDiscord(novoLaudo, "NOVO LAUDO EMITIDO");
-        alert(`✅ Laudo emitido! Protocolo: ${novoLaudo.protocolo}`);
+        enviarDiscord(novoLaudo, "NOVO DOCUMENTO EMITIDO");
+        alert(`✅ Documento emitido! Protocolo: ${novoLaudo.protocolo}`);
       }
 
       localStorage.setItem("cmp_laudos_v1", JSON.stringify(laudos));
@@ -443,9 +478,11 @@
       document.getElementById("editIndex").value = "-1";
       document.getElementById("pacienteNome").value = "";
       document.getElementById("pacienteId").value = "";
+      document.getElementById("diasValidade").value = "30";
       document.getElementById("medicoNome").value = "";
       document.getElementById("medicoCrm").value = "";
       document.getElementById("observacoes").value = "";
+      ajustarCamposPorTipo();
     }
 
     function editarLaudo(index) {
@@ -455,10 +492,14 @@
       document.getElementById("pacienteNome").value = l.nome;
       document.getElementById("pacienteId").value = l.id;
       document.getElementById("tipoLaudo").value = l.tipo;
-      document.getElementById("resultadoLaudo").value = l.resultado;
+      document.getElementById("diasValidade").value = l.dias || 30;
+      if (!isAtestadoOuAfastamento(l.tipo)) {
+        document.getElementById("resultadoLaudo").value = l.resultado;
+      }
       document.getElementById("medicoNome").value = l.medico;
       document.getElementById("medicoCrm").value = l.crm;
       document.getElementById("observacoes").value = l.obs;
+      ajustarCamposPorTipo();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
@@ -471,26 +512,33 @@
 
     function apagarLaudo(index) {
       if (!autorizado) return verificarAcessoEmitir();
-      if (confirm(`Tem certeza que deseja apagar o laudo ${laudos[index].protocolo}?`)) {
+      if (confirm(`Tem certeza que deseja apagar o documento ${laudos[index].protocolo}?`)) {
         laudos.splice(index, 1);
         localStorage.setItem("cmp_laudos_v1", JSON.stringify(laudos));
         renderizarGerenciamento();
       }
     }
 
+    function renderizarBadgeStatus(l) {
+      if (isAtestadoOuAfastamento(l.tipo)) {
+        return `<span class="badge badge-info">${l.dias || 30} DIAS (ATÉ ${l.validadeAte || '—'})</span>`;
+      }
+      return `<span class="badge ${l.resultado === 'APTO' ? 'badge-apto' : 'badge-inapto'}">${l.resultado}</span>`;
+    }
+
     function renderizarGerenciamento() {
       const container = document.getElementById("listaGerenciamento");
       if (laudos.length === 0) {
-        container.innerHTML = `<p style="color:#94a3b8; font-size:0.9rem;">Nenhum laudo emitido ainda.</p>`;
+        container.innerHTML = `<p style="color:#94a3b8; font-size:0.9rem;">Nenhum documento emitido ainda.</p>`;
         return;
       }
       container.innerHTML = laudos.map((l, idx) => `
         <div class="registro-item">
           <div>
             <strong>${l.protocolo}</strong> — ${l.nome} (ID: ${l.id})<br>
-            <span style="font-size:0.8rem; color:#94a3b8;">${l.tipo} • ${l.data}</span>
+            <span style="font-size:0.8rem; color:#94a3b8;">${l.tipo} • Emitido: ${l.data}</span>
             <div style="margin-top:4px;">
-              <span class="badge ${l.resultado === 'APTO' ? 'badge-apto' : 'badge-inapto'}">${l.resultado}</span>
+              ${renderizarBadgeStatus(l)}
               ${l.encerrado ? '<span class="badge badge-closed">ENCERRADO</span>' : ''}
             </div>
           </div>
@@ -514,7 +562,7 @@
       );
 
       if (filtrados.length === 0) {
-        container.innerHTML = `<p style="color:#94a3b8; font-size:0.9rem;">Nenhum laudo encontrado com esse filtro.</p>`;
+        container.innerHTML = `<p style="color:#94a3b8; font-size:0.9rem;">Nenhum documento encontrado com esse filtro.</p>`;
         return;
       }
 
@@ -522,9 +570,9 @@
         <div class="registro-item">
           <div>
             <strong>${l.protocolo}</strong> — ${l.nome} (ID: ${l.id})<br>
-            <span style="font-size:0.8rem; color:#94a3b8;">${l.tipo} • ${l.data}</span>
+            <span style="font-size:0.8rem; color:#94a3b8;">${l.tipo} • Validade: ${l.dias || 30} dia(s)</span>
             <div style="margin-top:4px;">
-              <span class="badge ${l.resultado === 'APTO' ? 'badge-apto' : 'badge-inapto'}">${l.resultado}</span>
+              ${renderizarBadgeStatus(l)}
               ${l.encerrado ? '<span class="badge badge-closed">ENCERRADO</span>' : ''}
             </div>
           </div>
@@ -537,6 +585,18 @@
       const l = laudos[index];
       if (voltarParaEmitir) abrirAba("buscar");
 
+      const ehAtestado = isAtestadoOuAfastamento(l.tipo);
+      const dias = l.dias || 30;
+      const validade = l.validadeAte || "30 dias";
+
+      const textoCorpo = ehAtestado
+        ? `Atestamos, para os devidos fins legais e administrativos, que o(a) paciente acima identificado(a) foi atendido(a) nesta unidade hospitalar, necessitando de <strong>${l.tipo.toLowerCase()}</strong> pelo período de <strong>${dias} dia(s)</strong> (válido até <strong>${validade}</strong>):`
+        : `Atestamos, para os devidos fins legais e administrativos, que o(a) paciente acima identificado(a) foi submetido(a) à avaliação clínica e pericial nesta unidade hospitalar, obtendo o seguinte parecer oficial (válido por <strong>${dias} dia(s)</strong> — até <strong>${validade}</strong>):`;
+
+      const seloHtml = ehAtestado
+        ? `<div class="selo-box selo-info">🕒 ${l.tipo.toUpperCase()} — ${dias} DIA(S) (ATÉ ${validade})</div>`
+        : `<div class="selo-box ${l.resultado === 'APTO' ? 'selo-apto' : 'selo-inapto'}">${l.resultado === 'APTO' ? '✅ APTO — APROVADO' : '❌ INAPTO — REPROVADO'}</div>`;
+
       const area = document.getElementById("areaDocumentoVisualizado");
       area.style.display = "block";
       area.innerHTML = `
@@ -548,22 +608,21 @@
             </div>
             <div class="doc-proto">
               <strong>PROTOCOLO: ${l.protocolo}</strong><br>
-              <span>Data: ${l.data}</span>
+              <span>Emissão: ${l.data}</span>
             </div>
           </div>
 
           <div class="doc-grid">
             <div class="doc-field"><strong>Paciente</strong><span>${l.nome}</span></div>
             <div class="doc-field"><strong>ID / Registro</strong><span>${l.id}</span></div>
-            <div class="doc-field"><strong>Finalidade</strong><span>${l.tipo}</span></div>
-            <div class="doc-field"><strong>Status do Documento</strong><span>${l.encerrado ? 'ENCERRADO / ARQUIVADO' : 'VÁLIDO / ATIVO'}</span></div>
+            <div class="doc-field"><strong>Documento</strong><span>${l.tipo}</span></div>
+            <div class="doc-field"><strong>Validade (${dias} dias)</strong><span>Até ${validade}</span></div>
+            <div class="doc-field"><strong>Status</strong><span>${l.encerrado ? 'ENCERRADO' : 'VÁLIDO / ATIVO'}</span></div>
           </div>
 
           <div class="doc-body">
-            <p>Atestamos, para os devidos fins legais e administrativos, que o(a) paciente acima identificado(a) foi submetido(a) à avaliação clínica e pericial nesta unidade hospitalar, obtendo o seguinte parecer oficial:</p>
-            <div class="selo-box ${l.resultado === 'APTO' ? 'selo-apto' : 'selo-inapto'}">
-              ${l.resultado === 'APTO' ? '✅ APTO — APROVADO' : '❌ INAPTO — REPROVADO'}
-            </div>
+            <p>${textoCorpo}</p>
+            ${seloHtml}
             <p><strong>Parecer Técnico / Observações:</strong><br>${l.obs || 'Paciente dentro dos parâmetros clínicos exigidos para a finalidade solicitada.'}</p>
           </div>
 
@@ -586,3 +645,6 @@
   </script>
 </body>
 </html>
+```
+
+This is for informational purposes only. For medical advice or diagnosis, consult a professional. AI responses may include mistakes.
