@@ -5,62 +5,47 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CMP ELITE SP — Sistema de Laudos</title>
     <style>
-        :root {
-            --bg: #0b1120;
-            --surface: #1e293b;
-            --surface-2: #0f172a;
-            --border: #334155;
-            --text: #f8fafc;
-            --muted: #94a3b8;
-            --primary: #3b82f6;
-            --primary-hover: #2563eb;
-            --success: #10b981;
-            --danger: #ef4444;
-            --warning: #f59e0b;
-        }
-        * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
-        body { background: var(--bg); color: var(--text); margin: 0; padding: 20px; }
-        .container { max-width: 1200px; margin: 0 auto; }
-        .top-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 15px; margin-bottom: 20px; padding-bottom: 15px; border-bottom: 1px solid var(--border); }
-        .top-bar h1 { margin: 0; font-size: 1.35rem; color: #60a5fa; }
-        .stats { display: flex; gap: 12px; }
-        .stat-box { background: var(--surface); border: 1px solid var(--border); padding: 10px 18px; border-radius: 8px; text-align: center; min-width: 95px; }
-        .stat-box span { display: block; font-size: 0.75rem; color: var(--muted); text-transform: uppercase; }
-        .stat-box strong { font-size: 1.3rem; }
+        :root { --bg: #0b1120; --surface: #1e293b; --surface-2: #0f172a; --border: #334155; --text: #f8fafc; --muted: #94a3b8; --primary: #3b82f6; --success: #10b981; --danger: #ef4444; --warning: #f59e0b; }
+        * { box-sizing: border-box; font-family: system-ui, sans-serif; }
+        body { background: var(--bg); color: var(--text); margin: 0; padding: 15px; }
+        .container { max-width: 1100px; margin: 0 auto; }
+        .top-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 15px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+        .top-bar h1 { margin: 0; font-size: 1.25rem; color: #60a5fa; }
+        .stats { display: flex; gap: 8px; }
+        .stat-box { background: var(--surface); border: 1px solid var(--border); padding: 8px 14px; border-radius: 8px; text-align: center; }
+        .stat-box span { display: block; font-size: 0.7rem; color: var(--muted); text-transform: uppercase; }
+        .stat-box strong { font-size: 1.2rem; }
         .stat-abertos strong { color: var(--success); }
         .stat-encerrados strong { color: var(--danger); }
-        .grid { display: grid; grid-template-columns: 1fr 410px; gap: 20px; }
-        @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
-        .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 20px; }
-        .filters { display: flex; gap: 10px; margin-bottom: 15px; flex-wrap: wrap; }
-        .filters input { flex: 2; min-width: 200px; }
-        .filters select { flex: 1; min-width: 150px; }
-        .results-count { font-size: 0.85rem; color: var(--muted); margin-bottom: 12px; }
-        label { display: block; font-size: 0.8rem; color: var(--muted); margin: 10px 0 4px; font-weight: 600; }
-        input, select, textarea { width: 100%; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); padding: 9px 12px; border-radius: 6px; font-size: 0.9rem; outline: none; }
-        input:focus, select:focus, textarea:focus { border-color: var(--primary); }
-        textarea { resize: vertical; min-height: 85px; }
-        button { cursor: pointer; border: none; border-radius: 6px; padding: 9px 14px; font-weight: 600; font-size: 0.85rem; transition: 0.2s; }
-        .btn-primary { background: var(--primary); color: #fff; width: 100%; margin-top: 14px; }
-        .btn-primary:hover { background: var(--primary-hover); }
-        .btn-secondary { background: transparent; border: 1px solid var(--border); color: var(--muted); width: 100%; margin-top: 8px; }
-        .btn-secondary:hover { color: #fff; border-color: #64748b; }
-        .laudo-item { background: var(--surface-2); border: 1px solid var(--border); border-left: 4px solid var(--success); border-radius: 8px; padding: 14px; margin-bottom: 10px; }
+        .grid { display: grid; grid-template-columns: 1fr 390px; gap: 15px; }
+        @media (max-width: 850px) { .grid { grid-template-columns: 1fr; } }
+        .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+        .filters { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+        .filters input { flex: 2; min-width: 180px; }
+        .filters select { flex: 1; min-width: 140px; }
+        .results-count { font-size: 0.85rem; color: var(--muted); margin-bottom: 10px; }
+        label { display: block; font-size: 0.8rem; color: var(--muted); margin: 8px 0 4px; font-weight: 600; }
+        input, select, textarea { width: 100%; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); padding: 9px; border-radius: 6px; font-size: 0.9rem; }
+        textarea { resize: vertical; min-height: 80px; }
+        button { cursor: pointer; border: none; border-radius: 6px; padding: 9px 12px; font-weight: 600; font-size: 0.85rem; }
+        .btn-primary { background: var(--primary); color: #fff; width: 100%; margin-top: 12px; }
+        .btn-secondary { background: transparent; border: 1px solid var(--border); color: var(--muted); width: 100%; margin-top: 6px; }
+        .laudo-item { background: var(--surface-2); border: 1px solid var(--border); border-left: 4px solid var(--success); border-radius: 8px; padding: 12px; margin-bottom: 10px; }
         .laudo-item.encerrado { border-left-color: var(--danger); opacity: 0.8; }
-        .laudo-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
-        .protocolo-tag { font-weight: bold; color: #60a5fa; font-size: 0.95rem; }
-        .badge { padding: 3px 8px; border-radius: 4px; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; }
-        .badge-aberto { background: rgba(16, 185, 129, 0.15); color: #34d399; }
-        .badge-encerrado { background: rgba(239, 68, 68, 0.15); color: #f87171; }
-        .laudo-meta { font-size: 0.85rem; color: #cbd5e1; margin: 4px 0; }
-        .laudo-parecer { font-size: 0.85rem; color: var(--muted); background: rgba(255,255,255,0.03); padding: 8px; border-radius: 5px; margin: 8px 0; white-space: pre-line; }
-        .actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
-        .btn-sm { padding: 5px 10px; font-size: 0.78rem; }
+        .laudo-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+        .protocolo-tag { font-weight: bold; color: #60a5fa; font-size: 0.92rem; }
+        .badge { padding: 3px 7px; border-radius: 4px; font-size: 0.7rem; font-weight: bold; }
+        .badge-aberto { background: rgba(16,185,129,0.15); color: #34d399; }
+        .badge-encerrado { background: rgba(239,68,68,0.15); color: #f87171; }
+        .laudo-meta { font-size: 0.82rem; color: #cbd5e1; }
+        .laudo-parecer { font-size: 0.84rem; color: var(--muted); background: rgba(255,255,255,0.03); padding: 8px; border-radius: 5px; margin: 8px 0; white-space: pre-line; }
+        .actions { display: flex; gap: 5px; flex-wrap: wrap; }
+        .btn-sm { padding: 5px 9px; font-size: 0.76rem; }
         .btn-edit { background: var(--warning); color: #000; }
         .btn-status { background: #475569; color: #fff; }
         .btn-discord { background: #5865F2; color: #fff; }
         .btn-copy { background: var(--success); color: #fff; }
-        #toast { position: fixed; bottom: 20px; right: 20px; background: #1e293b; border: 1px solid var(--primary); color: #fff; padding: 12px 18px; border-radius: 8px; font-size: 0.88rem; display: none; box-shadow: 0 10px 25px rgba(0,0,0,0.5); z-index: 999; }
+        #toast { position: fixed; bottom: 15px; right: 15px; background: #1e293b; border: 1px solid var(--primary); color: #fff; padding: 10px 15px; border-radius: 8px; font-size: 0.85rem; display: none; z-index: 999; }
     </style>
 </head>
 <body>
@@ -78,7 +63,7 @@
             <div class="filters">
                 <input type="text" id="busca" placeholder="🔍 Buscar por ID, Protocolo ou Nome..." oninput="renderizar()">
                 <select id="filtro-situacao" onchange="renderizar()">
-                    <option value="TODOS">Filtrar situação: Todos</option>
+                    <option value="TODOS">Situação: Todos</option>
                     <option value="ABERTO">🟢 Abertos</option>
                     <option value="ENCERRADO">🔴 Encerrados</option>
                 </select>
@@ -87,7 +72,7 @@
             <div id="lista-registros"></div>
         </div>
         <div class="panel">
-            <h3 style="margin-top:0; border-bottom:1px solid var(--border); padding-bottom:10px;" id="titulo-form">Ficha do Laudo</h3>
+            <h3 style="margin-top:0; border-bottom:1px solid var(--border); padding-bottom:8px;" id="titulo-form">Ficha do Laudo</h3>
             <form id="form-laudo">
                 <label>Protocolo</label>
                 <input type="text" id="protocolo" readonly style="font-weight:bold; color:#60a5fa;">
@@ -103,7 +88,7 @@
                 <label>Profissional responsável</label>
                 <input type="text" id="profissional" placeholder="Ex: Dr. Silva — CRM 102" required>
                 <label>Parecer técnico</label>
-                <textarea id="parecer" placeholder="Descreva o diagnóstico, observações e conclusão..." required></textarea>
+                <textarea id="parecer" placeholder="Descreva o diagnóstico e conclusão..." required></textarea>
                 <button type="submit" class="btn-primary">💾 Salvar e Enviar ao Discord</button>
                 <button type="button" class="btn-secondary" onclick="novoLaudo()">+ Novo Protocolo</button>
             </form>
@@ -112,164 +97,87 @@
 </div>
 <div id="toast"></div>
 <script>
-    const DISCORD_WEBHOOK_URL = "https://discord.com";
+    const WEBHOOK = "https://discord.com/api/webhooks/1579756358935519343/iIEjN3X_chBBw3Ps4v08NDDkzlmh8rSi9qEvz2-XKLZEzI23xDLKdlTa9ZfYDIinpXr0";
+    let laudos = JSON.parse(localStorage.getItem('cmp_elite_sp_laudos')) || [{
+        protocolo: "LD-1043", nome: "Cidadão Exemplo", passaporte: "1043", tipo: "Laudo Médico",
+        profissional: "Dr. Diretor — CRM 001", parecer: "Paciente atendido sem fraturas graves.",
+        situacao: "ABERTO", atualizado: new Date().toLocaleString('pt-BR')
+    }];
 
-    let laudos = JSON.parse(localStorage.getItem('cmp_elite_sp_laudos')) || [
-        {
-            protocolo: "LD-1043",
-            nome: "Cidadão Exemplo",
-            passaporte: "1043",
-            tipo: "Laudo Médico",
-            profissional: "Dr. Diretor — CRM 001",
-            parecer: "Paciente atendido em pronto-socorro sem fraturas graves. Liberado sob observação.",
-            situacao: "ABERTO",
-            atualizado: new Date().toLocaleString('pt-BR')
-        }
-    ];
+    function toast(m) { const t = document.getElementById('toast'); t.innerText = m; t.style.display = 'block'; setTimeout(() => t.style.display = 'none', 3000); }
+    function proxProto() { return laudos.length ? "LD-" + (Math.max(...laudos.map(l => parseInt(l.protocolo.replace(/\D/g,''))||1000)) + 1) : "LD-1001"; }
+    function novoLaudo() { document.getElementById('form-laudo').reset(); document.getElementById('protocolo').value = proxProto(); document.getElementById('titulo-form').innerText = "Novo Laudo"; }
+    function salvar() { localStorage.setItem('cmp_elite_sp_laudos', JSON.stringify(laudos)); }
 
-    function mostrarToast(msg) {
-        const t = document.getElementById('toast');
-        t.innerText = msg;
-        t.style.display = 'block';
-        setTimeout(() => { t.style.display = 'none'; }, 3500);
+    function textoDiscord(l, acao) {
+        return `📋 **${l.tipo.toUpperCase()} — CMP ELITE SP** *(${acao})*\n**Protocolo:** \`${l.protocolo}\` | **Situação:** ${l.situacao==='ABERTO'?'🟢 ABERTO':'🔴 ENCERRADO'}\n**Cidadão:** ${l.nome} (**ID:** ${l.passaporte})\n**Profissional:** ${l.profissional}\n**Parecer:**\n> ${l.parecer.replace(/\n/g,'\n> ')}\n*${l.atualizado}*`;
     }
 
-    function gerarProximoProtocolo() {
-        if (laudos.length === 0) return "LD-1001";
-        const numeros = laudos.map(l => parseInt(l.protocolo.replace(/\D/g, '')) || 1000);
-        return "LD-" + (Math.max(...numeros) + 1);
-    }
-
-    function novoLaudo() {
-        document.getElementById('form-laudo').reset();
-        document.getElementById('protocolo').value = gerarProximoProtocolo();
-        document.getElementById('titulo-form').innerText = "Novo Laudo";
-    }
-
-    function salvarStorage() {
-        localStorage.setItem('cmp_elite_sp_laudos', JSON.stringify(laudos));
-    }
-
-    function formatarTextoDiscord(l, acao) {
-        return `📋 **${l.tipo.toUpperCase()} — CMP ELITE SP** *(${acao})*\n` +
-               `**Protocolo:** \`${l.protocolo}\` | **Situação:** ${l.situacao === 'ABERTO' ? '🟢 ABERTO' : '🔴 ENCERRADO'}\n` +
-               `**Cidadão:** ${l.nome} (**ID / Passaporte:** ${l.passaporte})\n` +
-               `**Tipo:** ${l.tipo}\n` +
-               `**Profissional:** ${l.profissional}\n` +
-               `**Parecer Técnico:**\n> ${l.parecer.replace(/\n/g, '\n> ')}\n` +
-               `*Atualizado em: ${l.atualizado}*`;
-    }
-
-    async function enviarWebhookAutomatico(l, acao) {
-        if (!DISCORD_WEBHOOK_URL) return;
+    async function enviarDiscord(l, acao) {
         try {
-            await fetch(DISCORD_WEBHOOK_URL, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ content: formatarTextoDiscord(l, acao) })
-            });
-            mostrarToast(`Laudo ${l.protocolo} salvo e enviado ao Discord!`);
-        } catch (err) {
-            mostrarToast(`Salvo localmente, mas houve erro ao enviar ao Discord.`);
-        }
+            await fetch(WEBHOOK, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({content: textoDiscord(l, acao)}) });
+            toast(`Laudo ${l.protocolo} enviado ao Discord!`);
+        } catch(e) { toast(`Salvo no painel (erro ao conectar Discord).`); }
     }
 
-    document.getElementById('form-laudo').addEventListener('submit', async function(e) {
+    document.getElementById('form-laudo').onsubmit = async function(e) {
         e.preventDefault();
-        const proto = document.getElementById('protocolo').value;
-        const existenteIndex = laudos.findIndex(l => l.protocolo === proto);
-        const dados = {
-            protocolo: proto,
-            nome: document.getElementById('nome').value.trim(),
-            passaporte: document.getElementById('passaporte').value.trim(),
-            tipo: document.getElementById('tipo').value,
-            profissional: document.getElementById('profissional').value.trim(),
-            parecer: document.getElementById('parecer').value.trim(),
-            situacao: existenteIndex >= 0 ? laudos[existenteIndex].situacao : "ABERTO",
+        const p = document.getElementById('protocolo').value;
+        const idx = laudos.findIndex(l => l.protocolo === p);
+        const d = {
+            protocolo: p, nome: document.getElementById('nome').value.trim(), passaporte: document.getElementById('passaporte').value.trim(),
+            tipo: document.getElementById('tipo').value, profissional: document.getElementById('profissional').value.trim(),
+            parecer: document.getElementById('parecer').value.trim(), situacao: idx >= 0 ? laudos[idx].situacao : "ABERTO",
             atualizado: new Date().toLocaleString('pt-BR')
         };
-        let acao = "NOVO REGISTRO";
-        if (existenteIndex >= 0) {
-            laudos[existenteIndex] = dados;
-            acao = "REGISTRO EDITADO";
-        } else {
-            laudos.unshift(dados);
-        }
-        salvarStorage();
-        novoLaudo();
-        renderizar();
-        await enviarWebhookAutomatico(dados, acao);
-    });
+        if (idx >= 0) laudos[idx] = d; else laudos.unshift(d);
+        salvar(); novoLaudo(); renderizar();
+        await enviarDiscord(d, idx >= 0 ? "EDITADO" : "NOVO LAUDO");
+    };
 
-    function carregarParaEdicao(proto) {
-        const l = laudos.find(item => item.protocolo === proto);
-        if (!l) return;
-        document.getElementById('titulo-form').innerText = `Editando ${proto}`;
-        document.getElementById('protocolo').value = l.protocolo;
-        document.getElementById('nome').value = l.nome;
-        document.getElementById('passaporte').value = l.passaporte;
-        document.getElementById('tipo').value = l.tipo;
-        document.getElementById('profissional').value = l.profissional;
-        document.getElementById('parecer').value = l.parecer;
+    function editar(p) {
+        const l = laudos.find(x => x.protocolo === p); if (!l) return;
+        document.getElementById('titulo-form').innerText = "Editando " + p;
+        ['protocolo','nome','passaporte','tipo','profissional','parecer'].forEach(k => document.getElementById(k).value = l[k]);
     }
 
-    async function alternarSituacao(proto) {
-        const l = laudos.find(item => item.protocolo === proto);
-        if (!l) return;
+    async function status(p) {
+        const l = laudos.find(x => x.protocolo === p); if (!l) return;
         l.situacao = l.situacao === "ABERTO" ? "ENCERRADO" : "ABERTO";
         l.atualizado = new Date().toLocaleString('pt-BR');
-        salvarStorage();
-        renderizar();
-        await enviarWebhookAutomatico(l, l.situacao === "ABERTO" ? "REABERTO" : "ENCERRADO");
+        salvar(); renderizar();
+        await enviarDiscord(l, l.situacao);
     }
 
-    function copiarLaudo(proto) {
-        const l = laudos.find(item => item.protocolo === proto);
-        if (!l) return;
-        navigator.clipboard.writeText(formatarTextoDiscord(l, "CÓPIA MANUAL"));
-        mostrarToast(`Laudo ${proto} copiado!`);
+    function copiar(p) {
+        const l = laudos.find(x => x.protocolo === p); if (!l) return;
+        navigator.clipboard.writeText(textoDiscord(l, "CÓPIA")); toast("Copiado!");
     }
 
     function renderizar() {
-        const termo = document.getElementById('busca').value.trim().toLowerCase();
-        const filtro = document.getElementById('filtro-situacao').value;
+        const q = document.getElementById('busca').value.trim().toLowerCase();
+        const f = document.getElementById('filtro-situacao').value;
         document.getElementById('count-total').innerText = laudos.length;
         document.getElementById('count-abertos').innerText = laudos.filter(l => l.situacao === "ABERTO").length;
         document.getElementById('count-encerrados').innerText = laudos.filter(l => l.situacao === "ENCERRADO").length;
 
-        const filtrados = laudos.filter(l => {
-            const bateSituacao = (filtro === "TODOS") || (l.situacao === filtro);
-            const bateTexto = !termo || l.protocolo.toLowerCase().includes(termo) || l.passaporte.toLowerCase().includes(termo) || l.nome.toLowerCase().includes(termo);
-            return bateSituacao && bateTexto;
-        });
-
-        document.getElementById('count-encontrados').innerText = filtrados.length;
-        const container = document.getElementById('lista-registros');
-        if (filtrados.length === 0) {
-            container.innerHTML = `<p style="color:var(--muted); text-align:center; padding:25px 0;">Nenhum laudo encontrado para esta busca.</p>`;
-            return;
-        }
-
-        container.innerHTML = filtrados.map(l => {
-            const isEncerrado = l.situacao === "ENCERRADO";
-            return `<div class="laudo-item ${isEncerrado ? 'encerrado' : ''}">
-                <div class="laudo-top">
-                    <span class="protocolo-tag">${l.protocolo} — ${l.nome} (ID: ${l.passaporte})</span>
-                    <span class="badge ${isEncerrado ? 'badge-encerrado' : 'badge-aberto'}">${l.situacao}</span>
-                </div>
+        const list = laudos.filter(l => (f === "TODOS" || l.situacao === f) && (!q || l.protocolo.toLowerCase().includes(q) || l.passaporte.toLowerCase().includes(q) || l.nome.toLowerCase().includes(q)));
+        document.getElementById('count-encontrados').innerText = list.length;
+        document.getElementById('lista-registros').innerHTML = list.length ? list.map(l => `
+            <div class="laudo-item ${l.situacao==='ENCERRADO'?'encerrado':''}">
+                <div class="laudo-top"><span class="protocolo-tag">${l.protocolo} — ${l.nome} (ID: ${l.passaporte})</span><span class="badge ${l.situacao==='ENCERRADO'?'badge-encerrado':'badge-aberto'}">${l.situacao}</span></div>
                 <div class="laudo-meta"><strong>Tipo:</strong> ${l.tipo} • <strong>Resp.:</strong> ${l.profissional}</div>
                 <div class="laudo-parecer">${l.parecer}</div>
                 <div class="actions">
-                    <button class="btn-sm btn-edit" onclick="carregarParaEdicao('${l.protocolo}')">✏️ Editar</button>
-                    <button class="btn-sm btn-status" onclick="alternarSituacao('${l.protocolo}')">${isEncerrado ? '🔓 Reabrir' : '🔒 Encerrar'}</button>
-                    <button class="btn-sm btn-copy" onclick="copiarLaudo('${l.protocolo}')">📋 Copiar</button>
-                    <button class="btn-sm btn-discord" onclick="enviarWebhookAutomatico(laudos.find(x => x.protocolo === '${l.protocolo}'), 'REENVIO')">🚀 Reenviar Discord</button>
+                    <button class="btn-sm btn-edit" onclick="editar('${l.protocolo}')">✏️ Editar</button>
+                    <button class="btn-sm btn-status" onclick="status('${l.protocolo}')">${l.situacao==='ENCERRADO'?'🔓 Reabrir':'🔒 Encerrar'}</button>
+                    <button class="btn-sm btn-copy" onclick="copiar('${l.protocolo}')">📋 Copiar</button>
+                    <button class="btn-sm btn-discord" onclick="enviarDiscord(laudos.find(x=>x.protocolo==='${l.protocolo}'),'REENVIO')">🚀 Reenviar</button>
                 </div>
-            </div>`;
-        }).join('');
+            </div>`).join('') : '<p style="color:var(--muted);text-align:center;padding:20px 0;">Nenhum laudo encontrado.</p>';
     }
-    novoLaudo();
-    renderizar();
+    novoLaudo(); renderizar();
 </script>
 </body>
 </html>
+
