@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CMP ELITE SP — Sistema de Laudos Médicos</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Alex+Brush&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg: #0b1120;
@@ -17,7 +18,7 @@
       --danger: #dc2626;
       --warning: #f59e0b;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
     body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 16px; }
     .container { max-width: 960px; margin: 0 auto; }
     
@@ -90,6 +91,7 @@
       transition: 0.2s;
     }
     .btn:hover { background: var(--primary-hover); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 6px; }
     .btn-success { background: var(--success); }
     .btn-danger { background: var(--danger); }
@@ -150,11 +152,10 @@
     }
     .assinatura-box { text-align: center; min-width: 220px; }
     .assinatura-cursiva {
-      font-family: 'Brush Script MT', 'Segoe Script', Georgia, cursive;
-      font-style: italic;
-      font-size: 1.85rem;
+      font-family: 'Alex Brush', cursive;
+      font-size: 2rem;
       color: #1e3a8a;
-      line-height: 1.1;
+      line-height: 1;
       margin-bottom: 4px;
     }
     .assinatura-linha { border-top: 1px solid #0f172a; padding-top: 4px; font-size: 0.8rem; font-weight: 700; }
@@ -177,6 +178,18 @@
     .badge-info { background: rgba(37,99,235,0.2); color: #60a5fa; }
     .badge-closed { background: rgba(245,158,11,0.2); color: #fbbf24; }
     .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .status-cloud {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      color: #4ade80;
+      background: rgba(22,163,74,0.15);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-top: 6px;
+    }
 
     .modal-overlay {
       display: none;
@@ -206,6 +219,7 @@
       <div class="brand">
         <h1>🏥 CENTRO MÉDICO PAULISTA</h1>
         <p>CMP ELITE SP — Sistema Oficial de Emissão e Consulta de Laudos</p>
+        <span class="status-cloud" id="statusNuvem">☁️ Conectado ao Banco de Dados Online</span>
       </div>
       <div class="tabs">
         <button class="tab-btn active" id="btnTabBuscar" onclick="abrirAba('buscar')">🔍 Buscar Laudos</button>
@@ -216,12 +230,17 @@
     <!-- TELA 1: BUSCAR LAUDOS (ACESSO LIVRE) -->
     <section id="panelBuscar" class="panel active">
       <div class="card">
-        <h2>🔍 Consultar Laudo / Atestado Oficial</h2>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:8px;">
+          <h2 style="margin:0;">🔍 Consultar Laudo / Atestado Oficial</h2>
+          <button class="btn btn-sm btn-secondary" onclick="carregarLaudosNuvem()">🔄 Atualizar Lista</button>
+        </div>
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
           <input type="text" id="campoBusca" placeholder="Digite o Protocolo (ex: CMP-2026-1001), ID ou Nome do Paciente..." onkeyup="filtrarLaudos()" style="flex:1; min-width:220px;">
           <button class="btn" onclick="filtrarLaudos()">Buscar</button>
         </div>
-        <div id="listaResultadosBusca" style="margin-top:16px;"></div>
+        <div id="listaResultadosBusca" style="margin-top:16px;">
+          <p style="color:#94a3b8; font-size:0.9rem;">Carregando registros do servidor...</p>
+        </div>
       </div>
 
       <div id="areaDocumentoVisualizado" style="display:none;"></div>
@@ -235,7 +254,7 @@
           <button class="btn btn-sm btn-secondary" onclick="bloquearPainel()">🔒 Bloquear Painel</button>
         </div>
 
-        <input type="hidden" id="editIndex" value="-1">
+        <input type="hidden" id="editFirebaseId" value="">
 
         <div class="grid">
           <div>
@@ -279,23 +298,22 @@
 
         <div style="margin-top:12px;">
           <label>Observações Clínicas / Parecer Detalhado</label>
-          <textarea id="observacoes" placeholder="Ex: Paciente avaliado em condições normais de saúde física e mental, sem restrições para a finalidade solicitada."></textarea>
+          <textarea id="observacoes" placeholder="Ex: Paciente avaliado em condições normais de saúde física e mental, sem restrições."></textarea>
         </div>
 
         <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
-          <button class="btn btn-success" onclick="salvarLaudo()">✅ Emitir e Salvar Documento</button>
+          <button class="btn btn-success" id="btnSalvarDoc" onclick="salvarLaudo()">✅ Emitir e Salvar na Nuvem</button>
           <button class="btn btn-secondary" onclick="limparFormulario()">Limpar Campos</button>
         </div>
       </div>
 
       <div class="card">
-        <h2>📂 Registros Emitidos (Gerenciamento)</h2>
+        <h2>📂 Registros Emitidos (Gerenciamento Online)</h2>
         <div id="listaGerenciamento"></div>
       </div>
     </section>
   </div>
 
-  <!-- MODAL DE SENHA -->
   <div id="modalSenha" class="modal-overlay">
     <div class="modal-box">
       <h3 style="margin-bottom:8px; color:#38bdf8;">🔒 Acesso Restrito — Equipe Médica</h3>
@@ -314,10 +332,37 @@
     // CONFIGURAÇÕES DO SISTEMA (CMP ELITE SP)
     // ==========================================
     const SENHA_EQUIPE = "Cpmelite";
+    const FIREBASE_DB_URL = "https://laudos-cmp-default-rtdb.firebaseio.com";
     const DISCORD_WEBHOOK_URL = "https://discord.com/api/webhooks/1579756358935519343/iIEjN3X_chBBw3Ps4v08NDDkzlmh8rSi9qEvz2-XKLZEzI23xDLKdlTa9ZfYDIinpXr0";
 
     let autorizado = false;
-    let laudos = JSON.parse(localStorage.getItem("cmp_laudos_v1")) || [];
+    let laudos = [];
+
+    async function carregarLaudosNuvem() {
+      const statusEl = document.getElementById("statusNuvem");
+      try {
+        statusEl.textContent = "🔄 Sincronizando...";
+        const res = await fetch(`${FIREBASE_DB_URL}/laudos.json`);
+        if (!res.ok) throw new Error("Falha ao ler banco");
+        const dados = await res.json();
+        if (dados) {
+          laudos = Object.keys(dados).map(key => ({
+            firebaseId: key,
+            ...dados[key]
+          })).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+        } else {
+          laudos = [];
+        }
+        statusEl.textContent = "☁️ Conectado ao Banco de Dados Online";
+        statusEl.style.color = "#4ade80";
+        filtrarLaudos();
+        if (autorizado) renderizarGerenciamento();
+      } catch (err) {
+        console.error(err);
+        statusEl.textContent = "⚠️ Erro de conexão com o banco";
+        statusEl.style.color = "#f87171";
+      }
+    }
 
     function abrirAba(aba) {
       document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
@@ -430,7 +475,7 @@
       }
     }
 
-    function salvarLaudo() {
+    async function salvarLaudo() {
       if (!autorizado) return verificarAcessoEmitir();
 
       const nome = document.getElementById("pacienteNome").value.trim();
@@ -441,41 +486,68 @@
       const medico = document.getElementById("medicoNome").value.trim();
       const crm = document.getElementById("medicoCrm").value.trim();
       const obs = document.getElementById("observacoes").value.trim();
-      const editIndex = parseInt(document.getElementById("editIndex").value);
+      const editFirebaseId = document.getElementById("editFirebaseId").value;
 
       if (!nome || !id || !medico || !crm) {
         alert("Preencha todos os campos obrigatórios (*).");
         return;
       }
 
+      const btnSalvar = document.getElementById("btnSalvarDoc");
+      btnSalvar.disabled = true;
+      btnSalvar.textContent = "⏳ Salvando na nuvem...";
+
       const validadeAte = calcularVencimento(dias);
 
-      if (editIndex >= 0) {
-        laudos[editIndex] = {
-          ...laudos[editIndex],
-          nome, id, tipo, resultado, dias, validadeAte, medico, crm, obs
-        };
-        enviarDiscord(laudos[editIndex], "DOCUMENTO ATUALIZADO");
-        alert("✅ Documento atualizado com sucesso!");
-      } else {
-        const novoLaudo = {
-          protocolo: gerarProtocolo(),
-          nome, id, tipo, resultado, dias, validadeAte, medico, crm, obs,
-          data: new Date().toLocaleString("pt-BR"),
-          encerrado: false
-        };
-        laudos.unshift(novoLaudo);
-        enviarDiscord(novoLaudo, "NOVO DOCUMENTO EMITIDO");
-        alert(`✅ Documento emitido! Protocolo: ${novoLaudo.protocolo}`);
-      }
+      try {
+        if (editFirebaseId) {
+          const existente = laudos.find(item => item.firebaseId === editFirebaseId);
+          const atualizado = {
+            ...existente,
+            nome, id, tipo, resultado, dias, validadeAte, medico, crm, obs
+          };
+          delete atualizado.firebaseId;
 
-      localStorage.setItem("cmp_laudos_v1", JSON.stringify(laudos));
-      limparFormulario();
-      renderizarGerenciamento();
+          const res = await fetch(`${FIREBASE_DB_URL}/laudos/${editFirebaseId}.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(atualizado)
+          });
+          if (!res.ok) throw new Error("Erro ao atualizar");
+          await enviarDiscord(atualizado, "DOCUMENTO ATUALIZADO");
+          alert("✅ Documento atualizado na nuvem com sucesso!");
+        } else {
+          const novoLaudo = {
+            protocolo: gerarProtocolo(),
+            nome, id, tipo, resultado, dias, validadeAte, medico, crm, obs,
+            data: new Date().toLocaleString("pt-BR"),
+            timestamp: Date.now(),
+            encerrado: false
+          };
+
+          const res = await fetch(`${FIREBASE_DB_URL}/laudos.json`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(novoLaudo)
+          });
+          if (!res.ok) throw new Error("Erro ao salvar");
+          await enviarDiscord(novoLaudo, "NOVO DOCUMENTO EMITIDO");
+          alert(`✅ Documento publicado online! Protocolo: ${novoLaudo.protocolo}`);
+        }
+
+        limparFormulario();
+        await carregarLaudosNuvem();
+      } catch (err) {
+        alert("❌ Erro ao salvar no banco de dados. Verifique se o Realtime Database está em modo de teste.");
+        console.error(err);
+      } finally {
+        btnSalvar.disabled = false;
+        btnSalvar.textContent = "✅ Emitir e Salvar na Nuvem";
+      }
     }
 
     function limparFormulario() {
-      document.getElementById("editIndex").value = "-1";
+      document.getElementById("editFirebaseId").value = "";
       document.getElementById("pacienteNome").value = "";
       document.getElementById("pacienteId").value = "";
       document.getElementById("diasValidade").value = "30";
@@ -485,10 +557,11 @@
       ajustarCamposPorTipo();
     }
 
-    function editarLaudo(index) {
+    function editarLaudo(firebaseId) {
       if (!autorizado) return verificarAcessoEmitir();
-      const l = laudos[index];
-      document.getElementById("editIndex").value = index;
+      const l = laudos.find(item => item.firebaseId === firebaseId);
+      if (!l) return;
+      document.getElementById("editFirebaseId").value = firebaseId;
       document.getElementById("pacienteNome").value = l.nome;
       document.getElementById("pacienteId").value = l.id;
       document.getElementById("tipoLaudo").value = l.tipo;
@@ -498,24 +571,40 @@
       }
       document.getElementById("medicoNome").value = l.medico;
       document.getElementById("medicoCrm").value = l.crm;
-      document.getElementById("observacoes").value = l.obs;
+      document.getElementById("observacoes").value = l.obs || "";
       ajustarCamposPorTipo();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    function alternarEncerramento(index) {
+    async function alternarEncerramento(firebaseId) {
       if (!autorizado) return verificarAcessoEmitir();
-      laudos[index].encerrado = !laudos[index].encerrado;
-      localStorage.setItem("cmp_laudos_v1", JSON.stringify(laudos));
-      renderizarGerenciamento();
+      const l = laudos.find(item => item.firebaseId === firebaseId);
+      if (!l) return;
+      try {
+        await fetch(`${FIREBASE_DB_URL}/laudos/${firebaseId}.json`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ encerrado: !l.encerrado })
+        });
+        await carregarLaudosNuvem();
+      } catch (err) {
+        alert("Erro ao atualizar status.");
+      }
     }
 
-    function apagarLaudo(index) {
+    async function apagarLaudo(firebaseId) {
       if (!autorizado) return verificarAcessoEmitir();
-      if (confirm(`Tem certeza que deseja apagar o documento ${laudos[index].protocolo}?`)) {
-        laudos.splice(index, 1);
-        localStorage.setItem("cmp_laudos_v1", JSON.stringify(laudos));
-        renderizarGerenciamento();
+      const l = laudos.find(item => item.firebaseId === firebaseId);
+      if (!l) return;
+      if (confirm(`Tem certeza que deseja apagar permanentemente o documento ${l.protocolo}?`)) {
+        try {
+          await fetch(`${FIREBASE_DB_URL}/laudos/${firebaseId}.json`, {
+            method: "DELETE"
+          });
+          await carregarLaudosNuvem();
+        } catch (err) {
+          alert("Erro ao excluir documento.");
+        }
       }
     }
 
@@ -532,7 +621,7 @@
         container.innerHTML = `<p style="color:#94a3b8; font-size:0.9rem;">Nenhum documento emitido ainda.</p>`;
         return;
       }
-      container.innerHTML = laudos.map((l, idx) => `
+      container.innerHTML = laudos.map(l => `
         <div class="registro-item">
           <div>
             <strong>${l.protocolo}</strong> — ${l.nome} (ID: ${l.id})<br>
@@ -543,10 +632,10 @@
             </div>
           </div>
           <div class="actions">
-            <button class="btn btn-sm btn-secondary" onclick="verDocumento(${idx}, true)">📄 Ver</button>
-            <button class="btn btn-sm btn-warning" onclick="editarLaudo(${idx})">✏️ Editar</button>
-            <button class="btn btn-sm btn-secondary" onclick="alternarEncerramento(${idx})">${l.encerrado ? '🔓 Reabrir' : '📁 Encerrar'}</button>
-            <button class="btn btn-sm btn-danger" onclick="apagarLaudo(${idx})">🗑️ Apagar</button>
+            <button class="btn btn-sm btn-secondary" onclick="verDocumento('${l.firebaseId}', true)">📄 Ver</button>
+            <button class="btn btn-sm btn-warning" onclick="editarLaudo('${l.firebaseId}')">✏️ Editar</button>
+            <button class="btn btn-sm btn-secondary" onclick="alternarEncerramento('${l.firebaseId}')">${l.encerrado ? '🔓 Reabrir' : '📁 Encerrar'}</button>
+            <button class="btn btn-sm btn-danger" onclick="apagarLaudo('${l.firebaseId}')">🗑️ Apagar</button>
           </div>
         </div>
       `).join("");
@@ -555,10 +644,10 @@
     function filtrarLaudos() {
       const termo = document.getElementById("campoBusca").value.toLowerCase().trim();
       const container = document.getElementById("listaResultadosBusca");
-      const filtrados = laudos.map((l, idx) => ({ ...l, idx })).filter(l =>
-        l.protocolo.toLowerCase().includes(termo) ||
-        l.nome.toLowerCase().includes(termo) ||
-        l.id.toLowerCase().includes(termo)
+      const filtrados = laudos.filter(l =>
+        (l.protocolo || "").toLowerCase().includes(termo) ||
+        (l.nome || "").toLowerCase().includes(termo) ||
+        (l.id || "").toLowerCase().includes(termo)
       );
 
       if (filtrados.length === 0) {
@@ -576,13 +665,14 @@
               ${l.encerrado ? '<span class="badge badge-closed">ENCERRADO</span>' : ''}
             </div>
           </div>
-          <button class="btn btn-sm" onclick="verDocumento(${l.idx}, false)">📄 Abrir Documento Oficial</button>
+          <button class="btn btn-sm" onclick="verDocumento('${l.firebaseId}', false)">📄 Abrir Documento Oficial</button>
         </div>
       `).join("");
     }
 
-    function verDocumento(index, voltarParaEmitir) {
-      const l = laudos[index];
+    function verDocumento(firebaseId, voltarParaEmitir) {
+      const l = laudos.find(item => item.firebaseId === firebaseId);
+      if (!l) return;
       if (voltarParaEmitir) abrirAba("buscar");
 
       const ehAtestado = isAtestadoOuAfastamento(l.tipo);
@@ -641,10 +731,7 @@
       area.scrollIntoView({ behavior: "smooth" });
     }
 
-    filtrarLaudos();
+    carregarLaudosNuvem();
   </script>
 </body>
 </html>
-```
-
-This is for informational purposes only. For medical advice or diagnosis, consult a professional. AI responses may include mistakes.
