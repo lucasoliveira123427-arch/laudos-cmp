@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CMP ELITE SP — Sistema de Laudos</title>
+    <style>
+        :root {
+            --bg: #0b1120;
+            --surface: #1e293b;
+            --surface-2: #0f172a;
+            --border: #334155;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --primary: #3b82f6;
+            --primary-hover: #2563eb;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+        }
+        * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+        body { background: var(--bg); color: var(--text); margin: 0; padding: 20px; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        .top-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 15px; margin-bottom: 20px; padding-bottom: 15px; border-bottom: 1px solid var(--border); }
+        .top-bar h1 { margin: 0; font-size: 1.35rem; color: #60a5fa; }
+        .stats { display: flex; gap: 12px; }
+        .stat-box { background: var(--surface); border: 1px solid var(--border); padding: 10px 18px; border-radius: 8px; text-align: center; min-width: 95px; }
+        .stat-box span { display: block; font-size: 0.75rem; color: var(--muted); text-transform: uppercase; }
+        .stat-box strong { font-size: 1.3rem; }
+        .stat-abertos strong { color: var(--success); }
+        .stat-encerrados strong { color: var(--danger); }
+        .grid { display: grid; grid-template-columns: 1fr 410px; gap: 20px; }
+        @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+        .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 20px; }
+        .filters { display: flex; gap: 10px; margin-bottom: 15px; flex-wrap: wrap; }
+        .filters input { flex: 2; min-width: 200px; }
+        .filters select { flex: 1; min-width: 150px; }
+        .results-count { font-size: 0.85rem; color: var(--muted); margin-bottom: 12px; }
+        label { display: block; font-size: 0.8rem; color: var(--muted); margin: 10px 0 4px; font-weight: 600; }
+        input, select, textarea { width: 100%; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); padding: 9px 12px; border-radius: 6px; font-size: 0.9rem; outline: none; }
+        input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+        textarea { resize: vertical; min-height: 85px; }
+        button { cursor: pointer; border: none; border-radius: 6px; padding: 9px 14px; font-weight: 600; font-size: 0.85rem; transition: 0.2s; }
+        .btn-primary { background: var(--primary); color: #fff; width: 100%; margin-top: 14px; }
+        .btn-primary:hover { background: var(--primary-hover); }
+        .btn-secondary { background: transparent; border: 1px solid var(--border); color: var(--muted); width: 100%; margin-top: 8px; }
+        .btn-secondary:hover { color: #fff; border-color: #64748b; }
+        .laudo-item { background: var(--surface-2); border: 1px solid var(--border); border-left: 4px solid var(--success); border-radius: 8px; padding: 14px; margin-bottom: 10px; }
+        .laudo-item.encerrado { border-left-color: var(--danger); opacity: 0.8; }
+        .laudo-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+        .protocolo-tag { font-weight: bold; color: #60a5fa; font-size: 0.95rem; }
+        .badge { padding: 3px 8px; border-radius: 4px; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; }
+        .badge-aberto { background: rgba(16, 185, 129, 0.15); color: #34d399; }
+        .badge-encerrado { background: rgba(239, 68, 68, 0.15); color: #f87171; }
+        .laudo-meta { font-size: 0.85rem; color: #cbd5e1; margin: 4px 0; }
+        .laudo-parecer { font-size: 0.85rem; color: var(--muted); background: rgba(255,255,255,0.03); padding: 8px; border-radius: 5px; margin: 8px 0; white-space: pre-line; }
+        .actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+        .btn-sm { padding: 5px 10px; font-size: 0.78rem; }
+        .btn-edit { background: var(--warning); color: #000; }
+        .btn-status { background: #475569; color: #fff; }
+        .btn-discord { background: #5865F2; color: #fff; }
+        .btn-copy { background: var(--success); color: #fff; }
+        #toast { position: fixed; bottom: 20px; right: 20px; background: #1e293b; border: 1px solid var(--primary); color: #fff; padding: 12px 18px; border-radius: 8px; font-size: 0.88rem; display: none; box-shadow: 0 10px 25px rgba(0,0,0,0.5); z-index: 999; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="top-bar">
+        <h1>🏥 CMP ELITE SP — GESTÃO DE LAUDOS</h1>
+        <div class="stats">
+            <div class="stat-box"><span>Total</span><strong id="count-total">0</strong></div>
+            <div class="stat-box stat-abertos"><span>Abertos</span><strong id="count-abertos">0</strong></div>
+            <div class="stat-box stat-encerrados"><span>Encerrados</span><strong id="count-encerrados">0</strong></div>
+        </div>
+    </div>
+    <div class="grid">
+        <div class="panel">
+            <div class="filters">
+                <input type="text" id="busca" placeholder="🔍 Buscar por ID, Protocolo ou Nome..." oninput="renderizar()">
+                <select id="filtro-situacao" onchange="renderizar()">
+                    <option value="TODOS">Filtrar situação: Todos</option>
+                    <option value="ABERTO">🟢 Abertos</option>
+                    <option value="ENCERRADO">🔴 Encerrados</option>
+                </select>
+            </div>
+            <div class="results-count">Registros encontrados: <strong id="count-encontrados">0</strong></div>
+            <div id="lista-registros"></div>
+        </div>
+        <div class="panel">
+            <h3 style="margin-top:0; border-bottom:1px solid var(--border); padding-bottom:10px;" id="titulo-form">Ficha do Laudo</h3>
+            <form id="form-laudo">
+                <label>Protocolo</label>
+                <input type="text" id="protocolo" readonly style="font-weight:bold; color:#60a5fa;">
+                <label>Nome do cidadão</label>
+                <input type="text" id="nome" placeholder="Ex: Lucas Mendes" required>
+                <label>Passaporte / RG (ID)</label>
+                <input type="text" id="passaporte" placeholder="Ex: 1045" required>
+                <label>Tipo de laudo</label>
+                <select id="tipo">
+                    <option value="Laudo Médico">Laudo Médico</option>
+                    <option value="Avaliação Física">Avaliação Física</option>
+                </select>
+                <label>Profissional responsável</label>
+                <input type="text" id="profissional" placeholder="Ex: Dr. Silva — CRM 102" required>
+                <label>Parecer técnico</label>
+                <textarea id="parecer" placeholder="Descreva o diagnóstico, observações e conclusão..." required></textarea>
+                <button type="submit" class="btn-primary">💾 Salvar e Enviar ao Discord</button>
+                <button type="button" class="btn-secondary" onclick="novoLaudo()">+ Novo Protocolo</button>
+            </form>
+        </div>
+    </div>
+</div>
+<div id="toast"></div>
+<script>
+    const DISCORD_WEBHOOK_URL = "https://discord.com";
+
+    let laudos = JSON.parse(localStorage.getItem('cmp_elite_sp_laudos')) || [
+        {
+            protocolo: "LD-1043",
+            nome: "Cidadão Exemplo",
+            passaporte: "1043",
+            tipo: "Laudo Médico",
+            profissional: "Dr. Diretor — CRM 001",
+            parecer: "Paciente atendido em pronto-socorro sem fraturas graves. Liberado sob observação.",
+            situacao: "ABERTO",
+            atualizado: new Date().toLocaleString('pt-BR')
+        }
+    ];
+
+    function mostrarToast(msg) {
+        const t = document.getElementById('toast');
+        t.innerText = msg;
+        t.style.display = 'block';
+        setTimeout(() => { t.style.display = 'none'; }, 3500);
+    }
+
+    function gerarProximoProtocolo() {
+        if (laudos.length === 0) return "LD-1001";
+        const numeros = laudos.map(l => parseInt(l.protocolo.replace(/\D/g, '')) || 1000);
+        return "LD-" + (Math.max(...numeros) + 1);
+    }
+
+    function novoLaudo() {
+        document.getElementById('form-laudo').reset();
+        document.getElementById('protocolo').value = gerarProximoProtocolo();
+        document.getElementById('titulo-form').innerText = "Novo Laudo";
+    }
+
+    function salvarStorage() {
+        localStorage.setItem('cmp_elite_sp_laudos', JSON.stringify(laudos));
+    }
+
+    function formatarTextoDiscord(l, acao) {
+        return `📋 **${l.tipo.toUpperCase()} — CMP ELITE SP** *(${acao})*\n` +
+               `**Protocolo:** \`${l.protocolo}\` | **Situação:** ${l.situacao === 'ABERTO' ? '🟢 ABERTO' : '🔴 ENCERRADO'}\n` +
+               `**Cidadão:** ${l.nome} (**ID / Passaporte:** ${l.passaporte})\n` +
+               `**Tipo:** ${l.tipo}\n` +
+               `**Profissional:** ${l.profissional}\n` +
+               `**Parecer Técnico:**\n> ${l.parecer.replace(/\n/g, '\n> ')}\n` +
+               `*Atualizado em: ${l.atualizado}*`;
+    }
+
+    async function enviarWebhookAutomatico(l, acao) {
+        if (!DISCORD_WEBHOOK_URL) return;
+        try {
+            await fetch(DISCORD_WEBHOOK_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ content: formatarTextoDiscord(l, acao) })
+            });
+            mostrarToast(`Laudo ${l.protocolo} salvo e enviado ao Discord!`);
+        } catch (err) {
