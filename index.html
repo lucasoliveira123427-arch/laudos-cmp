@@ -1,192 +1,588 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CMP ELITE SP — Sistema de Laudos</title>
-    <style>
-        :root { --bg: #0b1120; --surface: #1e293b; --surface-2: #0f172a; --border: #334155; --text: #f8fafc; --muted: #94a3b8; --primary: #3b82f6; --success: #10b981; --danger: #ef4444; --warning: #f59e0b; }
-        * { box-sizing: border-box; font-family: system-ui, sans-serif; }
-        body { background: var(--bg); color: var(--text); margin: 0; padding: 15px; }
-        .container { max-width: 1100px; margin: 0 auto; }
-        .top-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 15px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
-        .top-bar h1 { margin: 0; font-size: 1.25rem; color: #60a5fa; }
-        .stats { display: flex; gap: 8px; }
-        .stat-box { background: var(--surface); border: 1px solid var(--border); padding: 8px 14px; border-radius: 8px; text-align: center; }
-        .stat-box span { display: block; font-size: 0.7rem; color: var(--muted); text-transform: uppercase; }
-        .stat-box strong { font-size: 1.2rem; }
-        .stat-abertos strong { color: var(--success); }
-        .stat-encerrados strong { color: var(--danger); }
-        .grid { display: grid; grid-template-columns: 1fr 390px; gap: 15px; }
-        @media (max-width: 850px) { .grid { grid-template-columns: 1fr; } }
-        .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
-        .filters { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
-        .filters input { flex: 2; min-width: 180px; }
-        .filters select { flex: 1; min-width: 140px; }
-        .results-count { font-size: 0.85rem; color: var(--muted); margin-bottom: 10px; }
-        label { display: block; font-size: 0.8rem; color: var(--muted); margin: 8px 0 4px; font-weight: 600; }
-        input, select, textarea { width: 100%; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); padding: 9px; border-radius: 6px; font-size: 0.9rem; }
-        textarea { resize: vertical; min-height: 80px; }
-        button { cursor: pointer; border: none; border-radius: 6px; padding: 9px 12px; font-weight: 600; font-size: 0.85rem; }
-        .btn-primary { background: var(--primary); color: #fff; width: 100%; margin-top: 12px; }
-        .btn-secondary { background: transparent; border: 1px solid var(--border); color: var(--muted); width: 100%; margin-top: 6px; }
-        .laudo-item { background: var(--surface-2); border: 1px solid var(--border); border-left: 4px solid var(--success); border-radius: 8px; padding: 12px; margin-bottom: 10px; }
-        .laudo-item.encerrado { border-left-color: var(--danger); opacity: 0.8; }
-        .laudo-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
-        .protocolo-tag { font-weight: bold; color: #60a5fa; font-size: 0.92rem; }
-        .badge { padding: 3px 7px; border-radius: 4px; font-size: 0.7rem; font-weight: bold; }
-        .badge-aberto { background: rgba(16,185,129,0.15); color: #34d399; }
-        .badge-encerrado { background: rgba(239,68,68,0.15); color: #f87171; }
-        .laudo-meta { font-size: 0.82rem; color: #cbd5e1; }
-        .laudo-parecer { font-size: 0.84rem; color: var(--muted); background: rgba(255,255,255,0.03); padding: 8px; border-radius: 5px; margin: 8px 0; white-space: pre-line; }
-        .actions { display: flex; gap: 5px; flex-wrap: wrap; }
-        .btn-sm { padding: 5px 9px; font-size: 0.76rem; }
-        .btn-edit { background: var(--warning); color: #000; }
-        .btn-status { background: #475569; color: #fff; }
-        .btn-discord { background: #5865F2; color: #fff; }
-        .btn-copy { background: var(--success); color: #fff; }
-        #toast { position: fixed; bottom: 15px; right: 15px; background: #1e293b; border: 1px solid var(--primary); color: #fff; padding: 10px 15px; border-radius: 8px; font-size: 0.85rem; display: none; z-index: 999; }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CMP ELITE SP — Sistema de Laudos Médicos</title>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --border: #1e293b;
+      --primary: #0ea5e9;
+      --primary-hover: #0284c7;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --warning: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 16px; }
+    .container { max-width: 960px; margin: 0 auto; }
+    
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .brand h1 { font-size: 1.35rem; font-weight: 800; color: #38bdf8; letter-spacing: 0.5px; }
+    .brand p { font-size: 0.85rem; color: var(--muted); margin-top: 2px; }
+
+    .tabs { display: flex; gap: 10px; }
+    .tab-btn {
+      background: #1e293b;
+      color: var(--text);
+      border: 1px solid #334155;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .tab-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .tab-btn:hover:not(.active) { background: #334155; }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    .card h2 { font-size: 1.1rem; margin-bottom: 14px; color: #e2e8f0; display: flex; align-items: center; gap: 8px; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+    input, select, textarea {
+      width: 100%;
+      background: #0f172a;
+      border: 1px solid #334155;
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+    textarea { resize: vertical; min-height: 75px; }
+
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 11px 18px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .btn:hover { background: var(--primary-hover); }
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 6px; }
+    .btn-success { background: var(--success); }
+    .btn-danger { background: var(--danger); }
+    .btn-warning { background: var(--warning); color: #000; }
+    .btn-secondary { background: #334155; }
+
+    /* Documento Oficial para Impressão / Visualização */
+    .doc-oficial {
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 10px;
+      padding: 28px;
+      border: 2px solid #cbd5e1;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+      position: relative;
+      margin-top: 14px;
+    }
+    .doc-header {
+      border-bottom: 2px solid #0f172a;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .doc-title h3 { font-size: 1.25rem; font-weight: 800; color: #0f172a; text-transform: uppercase; }
+    .doc-title span { font-size: 0.8rem; color: #475569; font-weight: 600; }
+    .doc-proto { text-align: right; font-size: 0.85rem; }
+    .doc-body p { margin-bottom: 10px; font-size: 0.95rem; line-height: 1.5; }
+    .doc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; background: #f8fafc; padding: 14px; border-radius: 8px; border: 1px solid #e2e8f0; margin-bottom: 16px; }
+    .doc-field strong { display: block; font-size: 0.72rem; text-transform: uppercase; color: #64748b; }
+    .doc-field span { font-size: 0.95rem; font-weight: 700; color: #0f172a; }
+
+    .selo-box {
+      display: inline-block;
+      padding: 8px 18px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 1rem;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      margin: 10px 0;
+    }
+    .selo-apto { background: #dcfce7; color: #15803d; border: 2px solid #16a34a; }
+    .selo-inapto { background: #fee2e2; color: #b91c1c; border: 2px solid #dc2626; }
+
+    .doc-footer {
+      margin-top: 26px;
+      padding-top: 16px;
+      border-top: 1px dashed #94a3b8;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .assinatura-box { text-align: center; min-width: 220px; }
+    .assinatura-cursiva {
+      font-family: 'Alex Brush', cursive;
+      font-size: 2rem;
+      color: #1e3a8a;
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+    .assinatura-linha { border-top: 1px solid #0f172a; padding-top: 4px; font-size: 0.8rem; font-weight: 700; }
+
+    .registro-item {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .badge { padding: 3px 8px; border-radius: 6px; font-size: 0.72rem; font-weight: 700; }
+    .badge-apto { background: rgba(22,163,74,0.2); color: #4ade80; }
+    .badge-inapto { background: rgba(220,38,38,0.2); color: #f87171; }
+    .badge-closed { background: rgba(245,158,11,0.2); color: #fbbf24; }
+    .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    /* Modal de Senha */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.8);
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      padding: 16px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-box {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 24px;
+      width: 100%;
+      max-width: 380px;
+      text-align: center;
+    }
+  </style>
 </head>
 <body>
-<div class="container">
-    <div class="top-bar">
-        <h1>🏥 CMP ELITE SP — GESTÃO DE LAUDOS</h1>
-        <div class="stats">
-            <div class="stat-box"><span>Total</span><strong id="count-total">0</strong></div>
-            <div class="stat-box stat-abertos"><span>Abertos</span><strong id="count-abertos">0</strong></div>
-            <div class="stat-box stat-encerrados"><span>Encerrados</span><strong id="count-encerrados">0</strong></div>
-        </div>
-    </div>
-    <div class="grid">
-        <div class="panel">
-            <div class="filters">
-                <input type="text" id="busca" placeholder="🔍 Buscar por ID, Protocolo ou Nome..." oninput="renderizar()">
-                <select id="filtro-situacao" onchange="renderizar()">
-                    <option value="TODOS">Situação: Todos</option>
-                    <option value="ABERTO">🟢 Abertos</option>
-                    <option value="ENCERRADO">🔴 Encerrados</option>
-                </select>
-            </div>
-            <div class="results-count">Registros encontrados: <strong id="count-encontrados">0</strong></div>
-            <div id="lista-registros"></div>
-        </div>
-        <div class="panel">
-            <h3 style="margin-top:0; border-bottom:1px solid var(--border); padding-bottom:8px;" id="titulo-form">Ficha do Laudo</h3>
-            <form id="form-laudo">
-                <label>Protocolo</label>
-                <input type="text" id="protocolo" readonly style="font-weight:bold; color:#60a5fa;">
-                <label>Nome do cidadão</label>
-                <input type="text" id="nome" placeholder="Ex: Lucas Mendes" required>
-                <label>Passaporte / RG (ID)</label>
-                <input type="text" id="passaporte" placeholder="Ex: 1045" required>
-                <label>Tipo de laudo</label>
-                <select id="tipo">
-                    <option value="Laudo Médico">Laudo Médico</option>
-                    <option value="Avaliação Física">Avaliação Física</option>
-                </select>
-                <label>Profissional responsável</label>
-                <input type="text" id="profissional" placeholder="Ex: Dr. Silva — CRM 102" required>
-                <label>Parecer técnico</label>
-                <textarea id="parecer" placeholder="Descreva o diagnóstico e conclusão..." required></textarea>
-                <button type="submit" class="btn-primary">💾 Salvar e Enviar ao Discord</button>
-                <button type="button" class="btn-secondary" onclick="novoLaudo()">+ Novo Protocolo</button>
-            </form>
-        </div>
-    </div>
-</div>
-<div id="toast"></div>
-<script>
-    const WEBHOOK = "https://discord.com/api/webhooks/1579756358935519343/iIEjN3X_chBBw3Ps4v08NDDkzlmh8rSi9qEvz2-XKLZEzI23xDLKdlTa9ZfYDIinpXr0";
-    let laudos = JSON.parse(localStorage.getItem('cmp_elite_sp_laudos')) || [{
-        protocolo: "LD-1043", nome: "Cidadão Exemplo", passaporte: "1043", tipo: "Laudo Médico",
-        profissional: "Dr. Diretor — CRM 001", parecer: "Paciente atendido sem fraturas graves.",
-        situacao: "ABERTO", atualizado: new Date().toLocaleString('pt-BR')
-    }];
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>🏥 CENTRO MÉDICO PAULISTA</h1>
+        <p>CMP ELITE SP — Sistema Oficial de Emissão e Consulta de Laudos</p>
+      </div>
+      <div class="tabs">
+        <button class="tab-btn active" id="btnTabBuscar" onclick="abrirAba('buscar')">🔍 Buscar Laudos</button>
+        <button class="tab-btn" id="btnTabEmitir" onclick="verificarAcessoEmitir()">📝 Dar Laudo 🔒</button>
+      </div>
+    </header>
 
-    function toast(m) { const t = document.getElementById('toast'); t.innerText = m; t.style.display = 'block'; setTimeout(() => t.style.display = 'none', 3000); }
-    function proxProto() { return laudos.length ? "LD-" + (Math.max(...laudos.map(l => parseInt(l.protocolo.replace(/\D/g,''))||1000)) + 1) : "LD-1001"; }
-    function novoLaudo() { document.getElementById('form-laudo').reset(); document.getElementById('protocolo').value = proxProto(); document.getElementById('titulo-form').innerText = "Novo Laudo"; }
-    function salvar() { localStorage.setItem('cmp_elite_sp_laudos', JSON.stringify(laudos)); }
+    <!-- TELA 1: BUSCAR LAUDOS (ACESSO LIVRE) -->
+    <section id="panelBuscar" class="panel active">
+      <div class="card">
+        <h2>🔍 Consultar Laudo Oficial</h2>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <input type="text" id="campoBusca" placeholder="Digite o Protocolo (ex: CMP-1001), ID ou Nome do Paciente..." onkeyup="filtrarLaudos()" style="flex:1; min-width:220px;">
+          <button class="btn" onclick="filtrarLaudos()">Buscar</button>
+        </div>
+        <div id="listaResultadosBusca" style="margin-top:16px;"></div>
+      </div>
 
-    function textoDiscord(l, acao) {
-        return `📋 **${l.tipo.toUpperCase()} — CMP ELITE SP** *(${acao})*\n**Protocolo:** \`${l.protocolo}\` | **Situação:** ${l.situacao==='ABERTO'?'🟢 ABERTO':'🔴 ENCERRADO'}\n**Cidadão:** ${l.nome} (**ID:** ${l.passaporte})\n**Profissional:** ${l.profissional}\n**Parecer:**\n> ${l.parecer.replace(/\n/g,'\n> ')}\n*${l.atualizado}*`;
+      <div id="areaDocumentoVisualizado" style="display:none;"></div>
+    </section>
+    <!-- TELA 2: DAR LAUDO / GERENCIAMENTO (PROTEGIDA POR SENHA) -->
+    <section id="panelEmitir" class="panel">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+          <h2 style="margin:0;">📝 Emitir / Editar Laudo Médico</h2>
+          <button class="btn btn-sm btn-secondary" onclick="bloquearPainel()">🔒 Bloquear Painel</button>
+        </div>
+
+        <input type="hidden" id="editIndex" value="-1">
+
+        <div class="grid">
+          <div>
+            <label>Nome Completo do Paciente *</label>
+            <input type="text" id="pacienteNome" placeholder="Ex: João Silva">
+          </div>
+          <div>
+            <label>ID / Passaporte *</label>
+            <input type="text" id="pacienteId" placeholder="Ex: 1452">
+          </div>
+          <div>
+            <label>Finalidade do Laudo *</label>
+            <select id="tipoLaudo">
+              <option value="Admissional / Concursos / Polícia">Admissional / Concursos / Polícia</option>
+              <option value="Porte de Armas / Psicotécnico">Porte de Armas / Psicotécnico</option>
+              <option value="Aptidão Física / Esportiva">Aptidão Física / Esportiva</option>
+              <option value="Afastamento / Atestado Médico">Afastamento / Atestado Médico</option>
+              <option value="Exame Toxicológico / Clínico">Exame Toxicológico / Clínico</option>
+            </select>
+          </div>
+          <div>
+            <label>Resultado / Parecer *</label>
+            <select id="resultadoLaudo">
+              <option value="APTO">APTO — APROVADO</option>
+              <option value="INAPTO">INAPTO — REPROVADO</option>
+            </select>
+          </div>
+          <div>
+            <label>Médico Responsável *</label>
+            <input type="text" id="medicoNome" placeholder="Ex: Dr. Carlos Mendes">
+          </div>
+          <div>
+            <label>CRM / Cargo *</label>
+            <input type="text" id="medicoCrm" placeholder="Ex: CRM-SP 99812 | Diretor Clínico">
+          </div>
+        </div>
+
+        <div style="margin-top:12px;">
+          <label>Observações Clínicas / Parecer Detalhado</label>
+          <textarea id="observacoes" placeholder="Ex: Paciente avaliado em condições normais de saúde física e mental, sem restrições para a função pretendida."></textarea>
+        </div>
+
+        <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn btn-success" onclick="salvarLaudo()">✅ Emitir e Salvar Laudo</button>
+          <button class="btn btn-secondary" onclick="limparFormulario()">Limpar Campos</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>📂 Registros Emitidos (Gerenciamento)</h2>
+        <div id="listaGerenciamento"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODAL DE SENHA -->
+  <div id="modalSenha" class="modal-overlay">
+    <div class="modal-box">
+      <h3 style="margin-bottom:8px; color:#38bdf8;">🔒 Acesso Restrito — Equipe Médica</h3>
+      <p style="font-size:0.85rem; color:#94a3b8; margin-bottom:16px;">Digite a senha do Centro Médico Paulista para liberar a emissão e edição de laudos.</p>
+      <input type="password" id="inputSenhaAcesso" placeholder="Senha da equipe..." onkeydown="if(event.key==='Enter') confirmarSenha()" style="text-align:center; margin-bottom:12px;">
+      <p id="erroSenha" style="color:#f87171; font-size:0.8rem; display:none; margin-bottom:10px;">❌ Senha incorreta! Tente novamente.</p>
+      <div style="display:flex; gap:8px; justify-content:center;">
+        <button class="btn" onclick="confirmarSenha()">Entrar</button>
+        <button class="btn btn-secondary" onclick="fecharModalSenha()">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // CONFIGURAÇÕES DO SISTEMA (CMP ELITE SP)
+    // ==========================================
+    const SENHA_EQUIPE = "Cpmelite";
+    const DISCORD_WEBHOOK_URL = "https://discord.com/api/webhooks/1579756358935519343/iIEjN3X_chBBw3Ps4v08NDDkzlmh8rSi9qEvz2-XKLZEzI23xDLKdlTa9ZfYDIinpXr0"; 
+    let laudos = JSON.parse(localStorage.getItem("cmp_laudos_v1")) || [];
+
+    function abrirAba(aba) {
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+
+      if (aba === "buscar") {
+        document.getElementById("panelBuscar").classList.add("active");
+        document.getElementById("btnTabBuscar").classList.add("active");
+        filtrarLaudos();
+      } else if (aba === "emitir") {
+        document.getElementById("panelEmitir").classList.add("active");
+        document.getElementById("btnTabEmitir").classList.add("active");
+        renderizarGerenciamento();
+      }
     }
 
-    async function enviarDiscord(l, acao) {
-        try {
-            await fetch(WEBHOOK, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({content: textoDiscord(l, acao)}) });
-            toast(`Laudo ${l.protocolo} enviado ao Discord!`);
-        } catch(e) { toast(`Salvo no painel (erro ao conectar Discord).`); }
+    function verificarAcessoEmitir() {
+      if (autorizado) {
+        abrirAba("emitir");
+      } else {
+        document.getElementById("erroSenha").style.display = "none";
+        document.getElementById("inputSenhaAcesso").value = "";
+        document.getElementById("modalSenha").classList.add("open");
+        setTimeout(() => document.getElementById("inputSenhaAcesso").focus(), 100);
+      }
     }
 
-    document.getElementById('form-laudo').onsubmit = async function(e) {
-        e.preventDefault();
-        const p = document.getElementById('protocolo').value;
-        const idx = laudos.findIndex(l => l.protocolo === p);
-        const d = {
-            protocolo: p, nome: document.getElementById('nome').value.trim(), passaporte: document.getElementById('passaporte').value.trim(),
-            tipo: document.getElementById('tipo').value, profissional: document.getElementById('profissional').value.trim(),
-            parecer: document.getElementById('parecer').value.trim(), situacao: idx >= 0 ? laudos[idx].situacao : "ABERTO",
-            atualizado: new Date().toLocaleString('pt-BR')
+    function confirmarSenha() {
+      const digitada = document.getElementById("inputSenhaAcesso").value;
+      if (digitada === SENHA_EQUIPE) {
+        autorizado = true;
+        document.getElementById("btnTabEmitir").innerHTML = "📝 Dar Laudo 🔓";
+        fecharModalSenha();
+        abrirAba("emitir");
+      } else {
+        document.getElementById("erroSenha").style.display = "block";
+      }
+    }
+
+    function fecharModalSenha() {
+      document.getElementById("modalSenha").classList.remove("open");
+    }
+
+    function bloquearPainel() {
+      autorizado = false;
+      document.getElementById("btnTabEmitir").innerHTML = "📝 Dar Laudo 🔒";
+      abrirAba("buscar");
+    }
+
+    function gerarProtocolo() {
+      const num = Math.floor(1000 + Math.random() * 9000);
+      const ano = new Date().getFullYear();
+      return `CMP-${ano}-${num}`;
+    }
+
+    async function enviarDiscord(laudo, acao) {
+      if (!DISCORD_WEBHOOK_URL) return;
+      const cor = laudo.resultado === "APTO" ? 1554897 : 14431557;
+      const payload = {
+        username: "CMP ELITE SP — Sistema de Laudos",
+        embeds: [{
+          title: `🏥 ${acao}: ${laudo.protocolo}`,
+          color: cor,
+          fields: [
+            { name: "Paciente", value: `${laudo.nome} (ID: ${laudo.id})`, inline: true },
+            { name: "Resultado", value: laudo.resultado === "APTO" ? "✅ APTO — APROVADO" : "❌ INAPTO — REPROVADO", inline: true },
+            { name: "Finalidade", value: laudo.tipo, inline: false },
+            { name: "Médico", value: `${laudo.medico} (${laudo.crm})`, inline: false },
+            { name: "Parecer", value: laudo.obs || "Sem observações adicionais.", inline: false }
+          ],
+          footer: { text: `Centro Médico Paulista • Emitido em ${laudo.data}` }
+        }]
+      };
+      try {
+        await fetch(DISCORD_WEBHOOK_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+      } catch (e) {
+        console.error("Erro ao enviar webhook:", e);
+      }
+    }
+
+    function salvarLaudo() {
+      if (!autorizado) return verificarAcessoEmitir();
+
+      const nome = document.getElementById("pacienteNome").value.trim();
+      const id = document.getElementById("pacienteId").value.trim();
+      const tipo = document.getElementById("tipoLaudo").value;
+      const resultado = document.getElementById("resultadoLaudo").value;
+      const medico = document.getElementById("medicoNome").value.trim();
+      const crm = document.getElementById("medicoCrm").value.trim();
+      const obs = document.getElementById("observacoes").value.trim();
+      const editIndex = parseInt(document.getElementById("editIndex").value);
+
+      if (!nome || !id || !medico || !crm) {
+        alert("Preencha todos os campos obrigatórios (*).");
+        return;
+      }
+
+      if (editIndex >= 0) {
+        laudos[editIndex] = {
+          ...laudos[editIndex],
+          nome, id, tipo, resultado, medico, crm, obs
         };
-        if (idx >= 0) laudos[idx] = d; else laudos.unshift(d);
-        salvar(); novoLaudo(); renderizar();
-        await enviarDiscord(d, idx >= 0 ? "EDITADO" : "NOVO LAUDO");
-    };
+        enviarDiscord(laudos[editIndex], "LAUDO ATUALIZADO");
+        alert("✅ Laudo atualizado com sucesso!");
+      } else {
+        const novoLaudo = {
+          protocolo: gerarProtocolo(),
+          nome, id, tipo, resultado, medico, crm, obs,
+          data: new Date().toLocaleString("pt-BR"),
+          encerrado: false
+        };
+        laudos.unshift(novoLaudo);
+        enviarDiscord(novoLaudo, "NOVO LAUDO EMITIDO");
+        alert(`✅ Laudo emitido! Protocolo: ${novoLaudo.protocolo}`);
+      }
 
-    function editar(p) {
-        const l = laudos.find(x => x.protocolo === p); if (!l) return;
-        document.getElementById('titulo-form').innerText = "Editando " + p;
-        ['protocolo','nome','passaporte','tipo','profissional','parecer'].forEach(k => document.getElementById(k).value = l[k]);
+      localStorage.setItem("cmp_laudos_v1", JSON.stringify(laudos));
+      limparFormulario();
+      renderizarGerenciamento();
     }
 
-    async function status(p) {
-        const l = laudos.find(x => x.protocolo === p); if (!l) return;
-        l.situacao = l.situacao === "ABERTO" ? "ENCERRADO" : "ABERTO";
-        l.atualizado = new Date().toLocaleString('pt-BR');
-        salvar(); renderizar();
-        await enviarDiscord(l, l.situacao);
+    function limparFormulario() {
+      document.getElementById("editIndex").value = "-1";
+      document.getElementById("pacienteNome").value = "";
+      document.getElementById("pacienteId").value = "";
+      document.getElementById("medicoNome").value = "";
+      document.getElementById("medicoCrm").value = "";
+      document.getElementById("observacoes").value = "";
     }
 
-    function copiar(p) {
-            function apagar(p) {
-        if (!confirm(`Tem certeza que deseja apagar o laudo ${p}?`)) return;
-        laudos = laudos.filter(x => x.protocolo !== p);
-        salvar(); renderizar();
-        toast(`Laudo ${p} apagado!`);
+    function editarLaudo(index) {
+      if (!autorizado) return verificarAcessoEmitir();
+      const l = laudos[index];
+      document.getElementById("editIndex").value = index;
+      document.getElementById("pacienteNome").value = l.nome;
+      document.getElementById("pacienteId").value = l.id;
+      document.getElementById("tipoLaudo").value = l.tipo;
+      document.getElementById("resultadoLaudo").value = l.resultado;
+      document.getElementById("medicoNome").value = l.medico;
+      document.getElementById("medicoCrm").value = l.crm;
+      document.getElementById("observacoes").value = l.obs;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    function alternarEncerramento(index) {
+      if (!autorizado) return verificarAcessoEmitir();
+      laudos[index].encerrado = !laudos[index].encerrado;
+      localStorage.setItem("cmp_laudos_v1", JSON.stringify(laudos));
+      renderizarGerenciamento();
     }
 
-        const l = laudos.find(x => x.protocolo === p); if (!l) return;
-        navigator.clipboard.writeText(textoDiscord(l, "CÓPIA")); toast("Copiado!");
+    function apagarLaudo(index) {
+      if (!autorizado) return verificarAcessoEmitir();
+      if (confirm(`Tem certeza que deseja apagar o laudo ${laudos[index].protocolo}?`)) {
+        laudos.splice(index, 1);
+        localStorage.setItem("cmp_laudos_v1", JSON.stringify(laudos));
+        renderizarGerenciamento();
+      }
     }
 
-    function renderizar() {
-        const q = document.getElementById('busca').value.trim().toLowerCase();
-        const f = document.getElementById('filtro-situacao').value;
-        document.getElementById('count-total').innerText = laudos.length;
-        document.getElementById('count-abertos').innerText = laudos.filter(l => l.situacao === "ABERTO").length;
-        document.getElementById('count-encerrados').innerText = laudos.filter(l => l.situacao === "ENCERRADO").length;
-
-        const list = laudos.filter(l => (f === "TODOS" || l.situacao === f) && (!q || l.protocolo.toLowerCase().includes(q) || l.passaporte.toLowerCase().includes(q) || l.nome.toLowerCase().includes(q)));
-        document.getElementById('count-encontrados').innerText = list.length;
-        document.getElementById('lista-registros').innerHTML = list.length ? list.map(l => `
-            <div class="laudo-item ${l.situacao==='ENCERRADO'?'encerrado':''}">
-                <div class="laudo-top"><span class="protocolo-tag">${l.protocolo} — ${l.nome} (ID: ${l.passaporte})</span><span class="badge ${l.situacao==='ENCERRADO'?'badge-encerrado':'badge-aberto'}">${l.situacao}</span></div>
-                <div class="laudo-meta"><strong>Tipo:</strong> ${l.tipo} • <strong>Resp.:</strong> ${l.profissional}</div>
-                <div class="laudo-parecer">${l.parecer}</div>
-                <div class="actions">
-                    <button class="btn-sm btn-edit" onclick="editar('${l.protocolo}')">✏️ Editar</button>
-                    <button class="btn-sm btn-status" onclick="status('${l.protocolo}')">${l.situacao==='ENCERRADO'?'🔓 Reabrir':'🔒 Encerrar'}</button>
-                    <button class="btn-sm btn-copy" onclick="copiar('${l.protocolo}')">📋 Copiar</button>
-                    <button class="btn-sm btn-discord" onclick="enviarDiscord(laudos.find(x=>x.protocolo==='${l.protocolo}'),'REENVIO')">🚀 Reenviar</button>
-                    <button class="btn-sm" style="background:var(--danger);color:#fff;" onclick="apagar('${l.protocolo}')">🗑️ Apagar</button>
-
-                </div>
-            </div>`).join('') : '<p style="color:var(--muted);text-align:center;padding:20px 0;">Nenhum laudo encontrado.</p>';
+    function renderizarGerenciamento() {
+      const container = document.getElementById("listaGerenciamento");
+      if (laudos.length === 0) {
+        container.innerHTML = `<p style="color:#94a3b8; font-size:0.9rem;">Nenhum laudo emitido ainda.</p>`;
+        return;
+      }
+      container.innerHTML = laudos.map((l, idx) => `
+        <div class="registro-item">
+          <div>
+            <strong>${l.protocolo}</strong> — ${l.nome} (ID: ${l.id})<br>
+            <span style="font-size:0.8rem; color:#94a3b8;">${l.tipo} • ${l.data}</span>
+            <div style="margin-top:4px;">
+              <span class="badge ${l.resultado === 'APTO' ? 'badge-apto' : 'badge-inapto'}">${l.resultado}</span>
+              ${l.encerrado ? '<span class="badge badge-closed">ENCERRADO</span>' : ''}
+            </div>
+          </div>
+          <div class="actions">
+            <button class="btn btn-sm btn-secondary" onclick="verDocumento(${idx}, true)">📄 Ver</button>
+            <button class="btn btn-sm btn-warning" onclick="editarLaudo(${idx})">✏️ Editar</button>
+            <button class="btn btn-sm btn-secondary" onclick="alternarEncerramento(${idx})">${l.encerrado ? '🔓 Reabrir' : '📁 Encerrar'}</button>
+            <button class="btn btn-sm btn-danger" onclick="apagarLaudo(${idx})">🗑️ Apagar</button>
+          </div>
+        </div>
+      `).join("");
     }
-    novoLaudo(); renderizar();
-</script>
+
+    function filtrarLaudos() {
+      const termo = document.getElementById("campoBusca").value.toLowerCase().trim();
+      const container = document.getElementById("listaResultadosBusca");
+      const filtrados = laudos.map((l, idx) => ({ ...l, idx })).filter(l =>
+        l.protocolo.toLowerCase().includes(termo) ||
+        l.nome.toLowerCase().includes(termo) ||
+        l.id.toLowerCase().includes(termo)
+      );
+
+      if (filtrados.length === 0) {
+        container.innerHTML = `<p style="color:#94a3b8; font-size:0.9rem;">Nenhum laudo encontrado com esse filtro.</p>`;
+        return;
+      }
+
+      container.innerHTML = filtrados.map(l => `
+        <div class="registro-item">
+          <div>
+            <strong>${l.protocolo}</strong> — ${l.nome} (ID: ${l.id})<br>
+            <span style="font-size:0.8rem; color:#94a3b8;">${l.tipo} • ${l.data}</span>
+            <div style="margin-top:4px;">
+              <span class="badge ${l.resultado === 'APTO' ? 'badge-apto' : 'badge-inapto'}">${l.resultado}</span>
+              ${l.encerrado ? '<span class="badge badge-closed">ENCERRADO</span>' : ''}
+            </div>
+          </div>
+          <button class="btn btn-sm" onclick="verDocumento(${l.idx}, false)">📄 Abrir Documento Oficial</button>
+        </div>
+      `).join("");
+    }
+
+    function verDocumento(index, voltarParaEmitir) {
+      const l = laudos[index];
+      if (voltarParaEmitir) abrirAba("buscar");
+
+      const area = document.getElementById("areaDocumentoVisualizado");
+      area.style.display = "block";
+      area.innerHTML = `
+        <div class="doc-oficial">
+          <div class="doc-header">
+            <div class="doc-title">
+              <h3>🏥 Centro Médico Paulista</h3>
+              <span>CMP ELITE SP — DEPARTAMENTO DE PERÍCIAS E LAUDOS</span>
+            </div>
+            <div class="doc-proto">
+              <strong>PROTOCOLO: ${l.protocolo}</strong><br>
+              <span>Data: ${l.data}</span>
+            </div>
+          </div>
+
+          <div class="doc-grid">
+            <div class="doc-field"><strong>Paciente</strong><span>${l.nome}</span></div>
+            <div class="doc-field"><strong>ID / Registro</strong><span>${l.id}</span></div>
+            <div class="doc-field"><strong>Finalidade</strong><span>${l.tipo}</span></div>
+            <div class="doc-field"><strong>Status do Documento</strong><span>${l.encerrado ? 'ENCERRADO / ARQUIVADO' : 'VÁLIDO / ATIVO'}</span></div>
+          </div>
+
+          <div class="doc-body">
+            <p>Atestamos, para os devidos fins legais e administrativos, que o(a) paciente acima identificado(a) foi submetido(a) à avaliação clínica e pericial nesta unidade hospitalar, obtendo o seguinte parecer oficial:</p>
+            <div class="selo-box ${l.resultado === 'APTO' ? 'selo-apto' : 'selo-inapto'}">
+              ${l.resultado === 'APTO' ? '✅ APTO — APROVADO' : '❌ INAPTO — REPROVADO'}
+            </div>
+            <p><strong>Parecer Técnico / Observações:</strong><br>${l.obs || 'Paciente dentro dos parâmetros clínicos exigidos para a finalidade solicitada.'}</p>
+          </div>
+
+          <div class="doc-footer">
+            <div style="font-size:0.78rem; color:#475569;">
+              Documento autenticado digitalmente pelo sistema CMP ELITE SP.<br>
+              Consulte a autenticidade pelo protocolo <strong>${l.protocolo}</strong>.
+            </div>
+            <div class="assinatura-box">
+              <div class="assinatura-cursiva">${l.medico}</div>
+              <div class="assinatura-linha">${l.medico}<br><span style="font-weight:400; color:#475569;">${l.crm}</span></div>
+            </div>
+          </div>
+        </div>
+      `;
+      area.scrollIntoView({ behavior: "smooth" });
+    }
+
+    const linkFonte = document.createElement("link");
+    linkFonte.href = "https://googleapis.com";
+    linkFonte.rel = "stylesheet";
+    document.head.appendChild(linkFonte);
+
+    filtrarLaudos();
+  </script>
 </body>
 </html>
-
