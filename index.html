@@ -170,3 +170,106 @@
             });
             mostrarToast(`Laudo ${l.protocolo} salvo e enviado ao Discord!`);
         } catch (err) {
+            mostrarToast(`Salvo localmente, mas houve erro ao enviar ao Discord.`);
+        }
+    }
+
+    document.getElementById('form-laudo').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const proto = document.getElementById('protocolo').value;
+        const existenteIndex = laudos.findIndex(l => l.protocolo === proto);
+        const dados = {
+            protocolo: proto,
+            nome: document.getElementById('nome').value.trim(),
+            passaporte: document.getElementById('passaporte').value.trim(),
+            tipo: document.getElementById('tipo').value,
+            profissional: document.getElementById('profissional').value.trim(),
+            parecer: document.getElementById('parecer').value.trim(),
+            situacao: existenteIndex >= 0 ? laudos[existenteIndex].situacao : "ABERTO",
+            atualizado: new Date().toLocaleString('pt-BR')
+        };
+        let acao = "NOVO REGISTRO";
+        if (existenteIndex >= 0) {
+            laudos[existenteIndex] = dados;
+            acao = "REGISTRO EDITADO";
+        } else {
+            laudos.unshift(dados);
+        }
+        salvarStorage();
+        novoLaudo();
+        renderizar();
+        await enviarWebhookAutomatico(dados, acao);
+    });
+
+    function carregarParaEdicao(proto) {
+        const l = laudos.find(item => item.protocolo === proto);
+        if (!l) return;
+        document.getElementById('titulo-form').innerText = `Editando ${proto}`;
+        document.getElementById('protocolo').value = l.protocolo;
+        document.getElementById('nome').value = l.nome;
+        document.getElementById('passaporte').value = l.passaporte;
+        document.getElementById('tipo').value = l.tipo;
+        document.getElementById('profissional').value = l.profissional;
+        document.getElementById('parecer').value = l.parecer;
+    }
+
+    async function alternarSituacao(proto) {
+        const l = laudos.find(item => item.protocolo === proto);
+        if (!l) return;
+        l.situacao = l.situacao === "ABERTO" ? "ENCERRADO" : "ABERTO";
+        l.atualizado = new Date().toLocaleString('pt-BR');
+        salvarStorage();
+        renderizar();
+        await enviarWebhookAutomatico(l, l.situacao === "ABERTO" ? "REABERTO" : "ENCERRADO");
+    }
+
+    function copiarLaudo(proto) {
+        const l = laudos.find(item => item.protocolo === proto);
+        if (!l) return;
+        navigator.clipboard.writeText(formatarTextoDiscord(l, "CÓPIA MANUAL"));
+        mostrarToast(`Laudo ${proto} copiado!`);
+    }
+
+    function renderizar() {
+        const termo = document.getElementById('busca').value.trim().toLowerCase();
+        const filtro = document.getElementById('filtro-situacao').value;
+        document.getElementById('count-total').innerText = laudos.length;
+        document.getElementById('count-abertos').innerText = laudos.filter(l => l.situacao === "ABERTO").length;
+        document.getElementById('count-encerrados').innerText = laudos.filter(l => l.situacao === "ENCERRADO").length;
+
+        const filtrados = laudos.filter(l => {
+            const bateSituacao = (filtro === "TODOS") || (l.situacao === filtro);
+            const bateTexto = !termo || l.protocolo.toLowerCase().includes(termo) || l.passaporte.toLowerCase().includes(termo) || l.nome.toLowerCase().includes(termo);
+            return bateSituacao && bateTexto;
+        });
+
+        document.getElementById('count-encontrados').innerText = filtrados.length;
+        const container = document.getElementById('lista-registros');
+        if (filtrados.length === 0) {
+            container.innerHTML = `<p style="color:var(--muted); text-align:center; padding:25px 0;">Nenhum laudo encontrado para esta busca.</p>`;
+            return;
+        }
+
+        container.innerHTML = filtrados.map(l => {
+            const isEncerrado = l.situacao === "ENCERRADO";
+            return `<div class="laudo-item ${isEncerrado ? 'encerrado' : ''}">
+                <div class="laudo-top">
+                    <span class="protocolo-tag">${l.protocolo} — ${l.nome} (ID: ${l.passaporte})</span>
+                    <span class="badge ${isEncerrado ? 'badge-encerrado' : 'badge-aberto'}">${l.situacao}</span>
+                </div>
+                <div class="laudo-meta"><strong>Tipo:</strong> ${l.tipo} • <strong>Resp.:</strong> ${l.profissional}</div>
+                <div class="laudo-parecer">${l.parecer}</div>
+                <div class="actions">
+                    <button class="btn-sm btn-edit" onclick="carregarParaEdicao('${l.protocolo}')">✏️ Editar</button>
+                    <button class="btn-sm btn-status" onclick="alternarSituacao('${l.protocolo}')">${isEncerrado ? '🔓 Reabrir' : '🔒 Encerrar'}</button>
+                    <button class="btn-sm btn-copy" onclick="copiarLaudo('${l.protocolo}')">📋 Copiar</button>
+                    <button class="btn-sm btn-discord" onclick="enviarWebhookAutomatico(laudos.find(x => x.protocolo === '${l.protocolo}'), 'REENVIO')">🚀 Reenviar Discord</button>
+                </div>
+            </div>`;
+        }).join('');
+    }
+    novoLaudo();
+    renderizar();
+</script>
+</body>
+</html>
