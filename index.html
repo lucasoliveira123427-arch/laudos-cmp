@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CMP ELITE SP — Sistema de Laudos Médicos</title>
-  <link href="https://googleapis.com" rel="stylesheet">
   <style>
     :root {
       --bg: #0b1120;
@@ -18,7 +17,7 @@
       --danger: #dc2626;
       --warning: #f59e0b;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
     body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 16px; }
     .container { max-width: 960px; margin: 0 auto; }
     
@@ -151,10 +150,11 @@
     }
     .assinatura-box { text-align: center; min-width: 220px; }
     .assinatura-cursiva {
-      font-family: 'Alex Brush', cursive;
-      font-size: 2rem;
+      font-family: 'Brush Script MT', 'Segoe Script', 'Snell Roundhand', cursive;
+      font-style: italic;
+      font-size: 1.85rem;
       color: #1e3a8a;
-      line-height: 1;
+      line-height: 1.1;
       margin-bottom: 4px;
     }
     .assinatura-linha { border-top: 1px solid #0f172a; padding-top: 4px; font-size: 0.8rem; font-weight: 700; }
@@ -218,7 +218,7 @@
       <div class="card">
         <h2>🔍 Consultar Laudo Oficial</h2>
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
-          <input type="text" id="campoBusca" placeholder="Digite o Protocolo (ex: CMP-1001), ID ou Nome do Paciente..." onkeyup="filtrarLaudos()" style="flex:1; min-width:220px;">
+          <input type="text" id="campoBusca" placeholder="Digite o Protocolo (ex: CMP-2026-1001), ID ou Nome do Paciente..." onkeyup="filtrarLaudos()" style="flex:1; min-width:220px;">
           <button class="btn" onclick="filtrarLaudos()">Buscar</button>
         </div>
         <div id="listaResultadosBusca" style="margin-top:16px;"></div>
@@ -226,6 +226,7 @@
 
       <div id="areaDocumentoVisualizado" style="display:none;"></div>
     </section>
+
     <!-- TELA 2: DAR LAUDO / GERENCIAMENTO (PROTEGIDA POR SENHA) -->
     <section id="panelEmitir" class="panel">
       <div class="card">
@@ -309,7 +310,9 @@
     // CONFIGURAÇÕES DO SISTEMA (CMP ELITE SP)
     // ==========================================
     const SENHA_EQUIPE = "Cpmelite";
-    const DISCORD_WEBHOOK_URL = "https://discord.com/api/webhooks/1579756358935519343/iIEjN3X_chBBw3Ps4v08NDDkzlmh8rSi9qEvz2-XKLZEzI23xDLKdlTa9ZfYDIinpXr0"; 
+    const DISCORD_WEBHOOK_URL = "https://discord.com/api/webhooks/1579756358935519343/iIEjN3X_chBBw3Ps4v08NDDkzlmh8rSi9qEvz2-XKLZEzI23xDLKdlTa9ZfYDIinpXr0";
+
+    let autorizado = false;
     let laudos = JSON.parse(localStorage.getItem("cmp_laudos_v1")) || [];
 
     function abrirAba(aba) {
@@ -457,6 +460,8 @@
       document.getElementById("medicoCrm").value = l.crm;
       document.getElementById("observacoes").value = l.obs;
       window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
     function alternarEncerramento(index) {
       if (!autorizado) return verificarAcessoEmitir();
       laudos[index].encerrado = !laudos[index].encerrado;
@@ -576,11 +581,6 @@
       `;
       area.scrollIntoView({ behavior: "smooth" });
     }
-
-    const linkFonte = document.createElement("link");
-    linkFonte.href = "https://googleapis.com";
-    linkFonte.rel = "stylesheet";
-    document.head.appendChild(linkFonte);
 
     filtrarLaudos();
   </script>
