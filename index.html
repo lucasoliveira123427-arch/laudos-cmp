@@ -150,6 +150,13 @@
     }
 
     function copiar(p) {
+            function apagar(p) {
+        if (!confirm(`Tem certeza que deseja apagar o laudo ${p}?`)) return;
+        laudos = laudos.filter(x => x.protocolo !== p);
+        salvar(); renderizar();
+        toast(`Laudo ${p} apagado!`);
+    }
+
         const l = laudos.find(x => x.protocolo === p); if (!l) return;
         navigator.clipboard.writeText(textoDiscord(l, "CÓPIA")); toast("Copiado!");
     }
@@ -173,6 +180,8 @@
                     <button class="btn-sm btn-status" onclick="status('${l.protocolo}')">${l.situacao==='ENCERRADO'?'🔓 Reabrir':'🔒 Encerrar'}</button>
                     <button class="btn-sm btn-copy" onclick="copiar('${l.protocolo}')">📋 Copiar</button>
                     <button class="btn-sm btn-discord" onclick="enviarDiscord(laudos.find(x=>x.protocolo==='${l.protocolo}'),'REENVIO')">🚀 Reenviar</button>
+                    <button class="btn-sm" style="background:var(--danger);color:#fff;" onclick="apagar('${l.protocolo}')">🗑️ Apagar</button>
+
                 </div>
             </div>`).join('') : '<p style="color:var(--muted);text-align:center;padding:20px 0;">Nenhum laudo encontrado.</p>';
     }
